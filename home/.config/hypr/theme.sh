@@ -36,6 +36,8 @@ fi
 
 if command -v wallust >/dev/null 2>&1; then
     wallust run "$img"
+elif command -v matugen >/dev/null 2>&1; then
+    matugen image "$img"
 else
     python "$script_dir/palette.py" "$img"
 fi

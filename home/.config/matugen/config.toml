@@ -1,0 +1,17 @@
+# matugen - Material You colors from the wallpaper
+# The fallback color is used when the image has no good color.
+[config]
+version_check = false
+fallback_color = "#89b4fa"
+prefer = "closest-to-fallback"
+caching = true
+contrast = 0.0
+source_color_index = 0
+
+[templates.hyprland]
+input_path = './templates/hyprland.lua'
+output_path = '~/.config/hypr/modules/colors.lua'
+
+[templates.kitty]
+input_path = './templates/kitty.conf'
+output_path = '~/.config/kitty/wallust-theme.conf'

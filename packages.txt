@@ -55,8 +55,9 @@ breeze-icons
 ttf-jetbrains-mono-nerd
 fastfetch
 
-# Theming (wallust is AUR; the fallback only needs imagemagick)
+# Theming (wallust is AUR; matugen is in extra; the fallback only needs imagemagick)
 # wallust
+matugen
 imagemagick
 ffmpeg
 

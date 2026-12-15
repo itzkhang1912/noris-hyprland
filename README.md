@@ -61,8 +61,10 @@ reloads Hyprland, kitty and the wallpaper.
 - With **wallust** installed (`yay -S wallust`), it uses the templates in
   `.config/wallust/` to write `.config/hypr/modules/colors.lua` and
   `.config/kitty/wallust-theme.conf`.
-- Without wallust it falls back to ImageMagick, which writes the same two files
-  with a simpler palette.
+- If wallust isn't installed but **matugen** is (`sudo pacman -S matugen`), it
+  uses the Material You templates in `.config/matugen/` for the same files.
+- Otherwise it falls back to ImageMagick, which writes the same two files with
+  a simpler palette.
 - The chosen image is copied to `~/wallpaper.jpg`, so hyprlock, gtklock and the
   SDDM theme pick it up too.
 

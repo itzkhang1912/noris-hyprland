@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Quick keybind reference. Open with SUPER + /.
+
+set -uo pipefail
+
+list=$(
+    cat <<'EOF'
+── Apps ─────────────────────────────
+SUPER + T                Terminal (kitty)
+SUPER + B                Browser (Helium)
+SUPER + E                File manager (Thunar)
+SUPER + A                App launcher (fuzzel)
+SUPER + R                Rice menu
+SUPER + /                This cheatsheet
+── Windows ──────────────────────────
+SUPER + W                Close window
+SUPER + M                Toggle floating
+SUPER + J                Toggle split (dwindle)
+SUPER + F11              Fullscreen
+SUPER + ←/→/↑/↓          Focus, or snap a floating window
+SUPER + ALT + ←/→/↑/↓    Resize window
+SUPER + SHIFT + ALT + arrows   Swap window
+SUPER + LMB / RMB drag   Move / resize
+── Workspaces ───────────────────────
+SUPER + 1..0             Go to workspace
+SUPER + SHIFT + 1..0     Move window to workspace
+SUPER + CTRL + ←/→       Previous / next workspace
+SUPER + SHIFT + CTRL + ←/→    Move window to prev/next workspace
+── Actions ──────────────────────────
+SUPER + L                Lock (hyprlock)
+SUPER + SHIFT + L        Power menu (wlogout)
+SUPER + V                Clipboard history
+SUPER + .                Emoji picker
+SUPER + SHIFT + S        Screenshot region
+SUPER + SHIFT + T        Change theme
+SUPER + SPACE            Toggle EN/VN (fcitx5)
+── Media ────────────────────────────
+XF86 volume / brightness keys
+XF86 play / next / prev
+EOF
+)
+
+printf '%s\n' "$list" \
+    | fuzzel --dmenu --no-sort --prompt 'Keys  ' \
+        --placeholder 'Filter keybinds…' --lines 20 --width 60

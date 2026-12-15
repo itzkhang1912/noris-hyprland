@@ -33,6 +33,7 @@ Rectangle {
 
     property date now: new Date()
     property bool busy: false
+    property int attempts: 0
     property bool loginError: false
     property bool fadeOut: false
     property real shakeOffset: 0
@@ -469,7 +470,8 @@ Rectangle {
                 model: [
                     { icon: "power",  action: "power",   enabled: sddm.canPowerOff },
                     { icon: "reboot", action: "reboot",  enabled: sddm.canReboot },
-                    { icon: "sleep",  action: "suspend", enabled: sddm.canSuspend }
+                    { icon: "sleep",  action: "suspend", enabled: sddm.canSuspend },
+                    { icon: "hibernate", action: "hibernate", enabled: sddm.canHibernate }
                 ]
 
                 delegate: Rectangle {
@@ -504,6 +506,7 @@ Rectangle {
                             if (modelData.action === "power") sddm.powerOff()
                             else if (modelData.action === "reboot") sddm.reboot()
                             else if (modelData.action === "suspend") sddm.suspend()
+                            else if (modelData.action === "hibernate") sddm.hibernate()
                         }
                     }
                 }
@@ -518,7 +521,8 @@ Rectangle {
             root.busy = false
             password.text = ""
             root.loginError = true
-            errorText.text = qsTr("Incorrect password, try again")
+            root.attempts++
+            errorText.text = qsTr("Incorrect password (%1), try again").arg(root.attempts)
             shakeAnim.restart()
             password.forceActiveFocus()
         }
@@ -526,6 +530,7 @@ Rectangle {
         function onLoginSucceeded() {
             root.busy = false
             root.loginError = false
+            root.attempts = 0
             errorText.text = ""
             root.fadeOut = true
         }

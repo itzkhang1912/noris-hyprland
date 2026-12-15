@@ -5,7 +5,7 @@
 -- Cursor size and theme (breeze-cursors is installed; swap for Bibata if you prefer)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("XCURSOR_THEME", "breeze_cursors")
+hl.env("XCURSOR_THEME", "Adwaita")
 
 -- Skip the accessibility bus unless you use a screen reader
 hl.env("NO_AT_BRIDGE", "1")
@@ -17,6 +17,7 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
 -- Toolkit backends (let apps auto-detect where possible)
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 -- Fcitx5 input method (Vietnamese <-> English)

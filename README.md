@@ -92,6 +92,8 @@ the fuzzel emoji picker.
 - **fuzzel** handles the launcher, emoji picker, clipboard history and power
   profile menu; wofi is not used.
 - **hyprlock** is the daily driver; **gtklock** is themed as an alternative.
+- `Super+R` opens a rice menu (theme, screenshot, clipboard, emoji, lock, power,
+  cheatsheet) and `Super+/` opens a searchable keybind cheatsheet.
 
 ## Credits
 

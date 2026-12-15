@@ -63,6 +63,20 @@ Item {
                 ctx.arc(cx + r3 * 0.62, cy - r3 * 0.48, r3 * 0.95, 0, Math.PI * 2)
                 ctx.fill()
                 ctx.globalCompositeOperation = "source-over"
+            } else if (glyph.kind === "hibernate") {
+                var zs = [
+                    { x: cx - unit * 0.20, y: cy - unit * 0.24, s: unit * 0.18 },
+                    { x: cx + unit * 0.02, y: cy - unit * 0.02, s: unit * 0.26 }
+                ]
+                for (var i = 0; i < zs.length; i++) {
+                    var z = zs[i]
+                    ctx.beginPath()
+                    ctx.moveTo(z.x, z.y)
+                    ctx.lineTo(z.x + z.s, z.y)
+                    ctx.lineTo(z.x, z.y + z.s)
+                    ctx.lineTo(z.x + z.s, z.y + z.s)
+                    ctx.stroke()
+                }
             } else if (glyph.kind === "lock") {
                 var bw = unit * 0.52, bh = unit * 0.40
                 var bx = cx - bw / 2, by = cy - bh * 0.05

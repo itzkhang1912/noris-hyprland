@@ -16,7 +16,8 @@
     ],
     "modules-right": [
         "clock",
-        "group/expandable"
+        "group/expandable",
+        "custom/notification"
     ],
     "group/tray-left": {
     "orientation": "horizontal",
@@ -183,5 +184,16 @@
         "format": "⏻",
         "tooltip": false,
         "on-click": "wlogout"
+    },
+    "custom/notification": {
+        "tooltip": false,
+        "format": "{text}",
+        "return-type": "json",
+        "exec": "/home/khang/.config/hypr/notif-status.sh",
+        "interval": 5,
+        "on-click": "makoctl mode -t do-not-disturb",
+        "on-click-middle": "makoctl dismiss -a",
+        "on-click-right": "makoctl dismiss -a",
+        "escape": true
     }
 }

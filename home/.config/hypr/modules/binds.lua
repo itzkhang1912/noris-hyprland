@@ -10,6 +10,8 @@ hl.bind(mm .. " + T", hl.dsp.exec_cmd(vars.terminal))
 hl.bind(mm .. " + B", hl.dsp.exec_cmd(vars.browser))
 hl.bind(mm .. " + E", hl.dsp.exec_cmd(vars.fileManager))
 hl.bind(mm .. " + A", hl.dsp.exec_cmd(vars.launcher))
+hl.bind(mm .. " + R", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/rice-menu.sh"))
+hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/cheatsheet.sh"))
 
 -- Toggle input method (English <-> Vietnamese) globally, like Win+Space
 hl.bind(mm .. " + space", hl.dsp.exec_cmd("fcitx5-remote -t"))

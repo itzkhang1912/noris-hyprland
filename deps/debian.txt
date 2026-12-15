@@ -3,28 +3,45 @@ browser|firefox|firefox|Firefox
 browser|firefox-esr|firefox-esr|Firefox ESR
 browser|chromium|chromium|Chromium
 browser|brave-browser|brave-browser|Brave (needs repo)
+browser|epiphany-browser|epiphany|GNOME Web
 
 terminal|kitty|kitty|Kitty
-terminal|alacritty|alacritty|Alacritty
 terminal|foot|foot|Foot
-terminal|konsole|konsole|Konsole
+terminal|alacritty|alacritty|Alacritty
 terminal|wezterm|wezterm|WezTerm
+terminal|konsole|konsole|Konsole
+terminal|gnome-terminal|gnome-terminal|GNOME Terminal
+terminal|xfce4-terminal|xfce4-terminal|Xfce Terminal
+terminal|xterm|xterm|xterm
 
-filemanager|thunar|thunar|Thunar
-filemanager|dolphin|dolphin|Dolphin
-filemanager|nautilus|nautilus|Nautilus
-filemanager|pcmanfm-qt|pcmanfm-qt|PCManFM-Qt
+filemanager|thunar|thunar|Thunar (GUI)
+filemanager|dolphin|dolphin|Dolphin (GUI)
+filemanager|nautilus|nautilus|Nautilus (GUI)
+filemanager|nemo|nemo|Nemo (GUI)
+filemanager|pcmanfm-qt|pcmanfm-qt|PCManFM-Qt (GUI)
+filemanager|pcmanfm|pcmanfm|PCManFM (GUI)
+filemanager|caja|caja|Caja (GUI)
+filemanager|krusader|krusader|Krusader (GUI)
+filemanager|yazi|tui:yazi|Yazi (TUI)
+filemanager|nnn|tui:nnn|nnn (TUI)
+filemanager|ranger|tui:ranger|ranger (TUI)
+filemanager|lf|tui:lf|lf (TUI)
+filemanager|mc|tui:mc|Midnight Commander (TUI)
 
 editor|mousepad||Mousepad
 editor|gnome-text-editor||GNOME Text Editor
 editor|kate||Kate
-editor|neovim||Neovim
+editor|gedit||gedit
+editor|geany||Geany
 editor|code||VS Code (needs MS repo)
-editor|helix||Helix
+editor|neovim||Neovim (TUI)
+editor|helix||Helix (TUI)
+editor|micro||micro (TUI)
 
 archive|7zip||7-Zip
 archive|unzip||unzip
 archive|zip||zip
+archive|unrar||unrar
 archive|file-roller||File Roller
 
 base|hyprland||Hyprland (needs repo/PPA)
@@ -48,7 +65,7 @@ base|upower||UPower
 base|fcitx5||Fcitx5
 base|starship||Starship
 base|fastfetch||Fastfetch
-base|fonts-jetbrains-mono||JetBrains Mono (get Nerd from nerdfonts.com)
+base|fonts-jetbrains-mono||JetBrains Mono (Nerd: nerdfonts.com)
 base|fonts-dancingscript||Dancing Script
 base|qt6ct||Qt6ct
 base|libqt6svg6||Qt6 SVG

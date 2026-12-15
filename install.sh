@@ -139,12 +139,33 @@ cat_items() {
     awk -F'|' -v c="$cat" '!/^#/ && NF >= 3 && $1 == c { print $2"|"$3"|"$4 }' "$DEPS_FILE"
 }
 
+resolve_cmd() {
+    local cmd="$1"
+    if [[ "$cmd" == tui:* ]]; then
+        local app="${cmd#tui:}"
+        local term="${APPS[terminal]:-}"
+        if [[ -z "$term" ]]; then
+            if command -v kitty >/dev/null 2>&1; then term=kitty
+            elif command -v foot >/dev/null 2>&1; then term=foot
+            else term=xterm
+            fi
+        fi
+        printf '%s -e %s' "$term" "$app"
+    else
+        printf '%s' "$cmd"
+    fi
+}
+
 detect_cmd() {
-    local line pkg cmd label
+    local line pkg cmd label first
     for line in "$@"; do
         IFS='|' read -r pkg cmd label <<< "$line"
-        if [[ -n "$cmd" ]] && command -v "$cmd" >/dev/null 2>&1; then
-            printf '%s' "$cmd"
+        [[ -n "$cmd" ]] || continue
+        first="$cmd"
+        [[ "$first" == tui:* ]] && first="${first#tui:}"
+        first="${first%% *}"
+        if command -v "$first" >/dev/null 2>&1; then
+            resolve_cmd "$cmd"
             return 0
         fi
     done
@@ -185,12 +206,17 @@ choose_one() {
 
     if [[ "$ans" =~ ^[0-9]+$ ]] && ((ans >= 1 && ans <= ${#lines[@]})); then
         IFS='|' read -r pkg cmd label <<< "${lines[$((ans - 1))]}"
-        if [[ -n "$cmd" ]]; then APPS["$(vars_key "$key")"]="$cmd"; fi
+        if [[ -n "$cmd" ]]; then APPS["$(vars_key "$key")"]="$(resolve_cmd "$cmd")"; fi
         if ! pkg_installed "$pkg"; then add_pkg "$pkg"; fi
     else
         local found
         found="$(detect_cmd "${lines[@]}")" || found=""
         if [[ -n "$found" ]]; then APPS["$(vars_key "$key")"]="$found"; fi
+    fi
+    local vk
+    vk="$(vars_key "$key")"
+    if [[ -n "${APPS[$vk]:-}" ]]; then
+        log "choose   $vk = ${APPS[$vk]}"
     fi
     return 0
 }

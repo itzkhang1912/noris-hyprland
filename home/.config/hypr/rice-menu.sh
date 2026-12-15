@@ -11,7 +11,7 @@ choice=$(printf '%s\n' \
     "Lock screen" \
     "Power menu" \
     "Keybind cheatsheet" \
-    | fuzzel --dmenu --prompt 'Rice  ' --placeholder 'Pick an action…' --lines 7 --width 40) || exit 0
+    | fuzzel --dmenu --prompt '  ' --placeholder 'Pick an action…' --lines 7 --width 40) || exit 0
 
 case "$choice" in
     "Change theme")       exec "$HOME/.config/hypr/theme.sh" ;;

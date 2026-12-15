@@ -58,6 +58,8 @@ Install what you need from `packages.txt`, then:
 reloads Hyprland, kitty and the wallpaper.
 
 - Put images in `~/wallpapers` (also checks `~/Pictures` and `~/wallpaper.jpg`).
+- The first entry, **Add wallpaper…**, opens a file chooser and copies the
+  chosen image into `~/wallpapers`.
 - With **wallust** installed (`yay -S wallust`), it uses the templates in
   `.config/wallust/` to write `.config/hypr/modules/colors.lua` and
   `.config/kitty/wallust-theme.conf`.

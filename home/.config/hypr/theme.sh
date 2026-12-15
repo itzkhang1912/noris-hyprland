@@ -19,6 +19,8 @@ for arg in "$@"; do
     esac
 done
 
+add_entry="＋  Add wallpaper…"
+
 if [[ -z "$img" ]]; then
     mapfile -t imgs < <(
         {
@@ -27,9 +29,28 @@ if [[ -z "$img" ]]; then
                 \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null
         } | awk '!seen[$0]++'
     )
-    ((${#imgs[@]})) || { notify-send "Theme" "No images found. Put some in ~/wallpapers"; exit 1; }
-    img=$(printf '%s\n' "${imgs[@]}" | fuzzel --dmenu --prompt 'Theme  ' \
+    sel=$(printf '%s\n' "$add_entry" "${imgs[@]}" | fuzzel --dmenu --prompt 'Theme  ' \
         --placeholder 'Pick a wallpaper…' --lines 10 --width 60) || exit 0
+
+    if [[ "$sel" == "$add_entry" ]]; then
+        picked=$(python "$script_dir/pick-file.py") || exit 0
+        [[ -n "$picked" ]] || exit 0
+
+        mkdir -p "$HOME/wallpapers"
+        base=$(basename "$picked")
+        stem="${base%.*}"
+        ext="${base##*.}"
+        dest="$HOME/wallpapers/$base"
+        n=1
+        while [[ -e "$dest" ]] && ! cmp -s "$picked" "$dest"; do
+            dest="$HOME/wallpapers/${stem}-${n}.${ext}"
+            n=$((n + 1))
+        done
+        [[ -e "$dest" ]] || cp -- "$picked" "$dest"
+        img="$dest"
+    else
+        img="$sel"
+    fi
 fi
 
 [[ -f "$img" ]] || { notify-send "Theme" "Not a file: $img"; exit 1; }

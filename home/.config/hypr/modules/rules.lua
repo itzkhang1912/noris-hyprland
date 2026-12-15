@@ -83,3 +83,13 @@ hl.window_rule({
     float  = true,
     center = true,
 })
+
+-- GTK file chooser opened by theme.sh
+hl.window_rule({
+    name  = "float-wallpaper-picker",
+    match = { title = "^Choose a wallpaper$" },
+
+    float  = true,
+    center = true,
+    size   = "900 600",
+})

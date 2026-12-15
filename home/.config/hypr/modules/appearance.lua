@@ -2,7 +2,7 @@
 ---- LOOK AND FEEL ----
 -----------------------
 
-local c = require("modules.vars").colors
+local theme = require("modules.colors")
 
 hl.config({
     general = {
@@ -12,8 +12,8 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = "rgba(" .. c.blue .. "ee)",
-            inactive_border = "rgba(" .. c.surface2 .. "aa)",
+            active_border   = "rgba(" .. theme.accent .. "ee)",
+            inactive_border = "rgba(" .. theme.inactive .. "aa)",
         },
 
         resize_on_border = false,

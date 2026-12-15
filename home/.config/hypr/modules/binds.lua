@@ -25,6 +25,9 @@ hl.bind(mm .. " + J",        hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mm .. " + L",        hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mm .. " + SHIFT + L", hl.dsp.exec_cmd("wlogout"))
 
+-- Re-theme the desktop from a wallpaper (wallust, or the ImageMagick fallback)
+hl.bind(mm .. " + SHIFT + T", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/theme.sh"))
+
 -- Clipboard history and emoji picker
 hl.bind(mm .. " + V",      hl.dsp.exec_cmd(vars.home .. "/.config/hypr/cliphist-menu.sh"))
 hl.bind(mm .. " + period", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/emoji-menu.sh"))

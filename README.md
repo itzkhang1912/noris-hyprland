@@ -8,7 +8,8 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 ├── home/                  # everything that goes into $HOME
 │   ├── .bashrc
 │   ├── .config/
-│   │   ├── hypr/          # Hyprland (Lua config), hypridle, hyprlock, helper scripts
+│   │   ├── hypr/          # Hyprland (Lua config), hypridle, hyprlock, theme.sh, helper scripts
+│   │   ├── wallust/       # wallpaper → palette templates
 │   │   ├── kitty/         # terminal
 │   │   ├── fuzzel/        # launcher + dmenu pickers
 │   │   ├── waybar/        # status bar
@@ -50,6 +51,23 @@ Install what you need from `packages.txt`, then:
   when the lid closes.
 - If you remove Plasma: install `qt6ct` and set `QT_QPA_PLATFORMTHEME=qt6ct`, or
   Qt apps lose their dark theme.
+
+## Theming
+
+`Super+Shift+T` picks a wallpaper with fuzzel, regenerates the palette and
+reloads Hyprland, kitty and the wallpaper.
+
+- Put images in `~/wallpapers` (also checks `~/Pictures` and `~/wallpaper.jpg`).
+- With **wallust** installed (`yay -S wallust`), it uses the templates in
+  `.config/wallust/` to write `.config/hypr/modules/colors.lua` and
+  `.config/kitty/wallust-theme.conf`.
+- Without wallust it falls back to ImageMagick, which writes the same two files
+  with a simpler palette.
+- The chosen image is copied to `~/wallpaper.jpg`, so hyprlock, gtklock and the
+  SDDM theme pick it up too.
+
+Hyprland reads its border colors from `modules/colors.lua`, and kitty includes
+`wallust-theme.conf`, so the switch is live without restarting anything.
 
 ## What is not included
 

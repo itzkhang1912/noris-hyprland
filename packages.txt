@@ -55,6 +55,11 @@ breeze-icons
 ttf-jetbrains-mono-nerd
 fastfetch
 
+# Theming (wallust is AUR; the fallback only needs imagemagick)
+# wallust
+imagemagick
+ffmpeg
+
 # Optional file manager / locker
 # thunar
 # gtklock

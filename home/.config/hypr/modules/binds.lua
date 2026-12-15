@@ -50,11 +50,11 @@ hl.bind(mm .. " + D", function()
     })
 end)
 
--- Move focus with mainMod + arrow keys
-hl.bind(mm .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mm .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mm .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mm .. " + down",  hl.dsp.focus({ direction = "down" }))
+-- Arrow keys: move the active window when it's floating, otherwise move focus
+hl.bind(mm .. " + left",  hl.dsp.exec_cmd(vars.home .. "/.config/hypr/move-or-focus.sh left"),  { repeating = true })
+hl.bind(mm .. " + right", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/move-or-focus.sh right"), { repeating = true })
+hl.bind(mm .. " + up",    hl.dsp.exec_cmd(vars.home .. "/.config/hypr/move-or-focus.sh up"),    { repeating = true })
+hl.bind(mm .. " + down",  hl.dsp.exec_cmd(vars.home .. "/.config/hypr/move-or-focus.sh down"),  { repeating = true })
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]

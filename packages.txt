@@ -1,0 +1,60 @@
+# Core desktop
+hyprland
+hypridle
+hyprlock
+xdg-desktop-portal-hyprland
+polkit
+hyprpolkitagent
+uwsm
+
+# Bar / launcher / notifications
+waybar
+fuzzel
+mako
+wlogout
+
+# Terminal / shell
+kitty
+bash
+starship
+
+# Clipboard / screenshots
+cliphist
+wl-clipboard
+wtype
+grim
+slurp
+satty
+
+# Hardware / media
+brightnessctl
+playerctl
+pavucontrol
+pipewire
+pipewire-pulse
+wireplumber
+networkmanager
+bluez
+bluez-utils
+power-profiles-daemon
+upower
+thermald
+
+# Input method (Vietnamese)
+fcitx5
+fcitx5-lotus
+
+# Display manager / theming
+sddm
+qt6ct
+qt6-svg
+qt6-declarative
+breeze-icons
+
+# Fonts / info
+ttf-jetbrains-mono-nerd
+fastfetch
+
+# Optional file manager / locker
+# thunar
+# gtklock

@@ -1,0 +1,32 @@
+# Keep the prompt snappy on a 4 GB laptop
+scan_timeout = 10
+command_timeout = 1000
+
+format = '[\[ ](white)[](bold cyan) [$directory](bold white)[ \]](white)$git_branch$git_status$cmd_duration$status$character '
+
+[character]
+success_symbol = "[❯](bold #89b4fa)"
+error_symbol = "[❯](bold #f38ba8)"
+vimcmd_symbol = "[❮](bold #a6e3a1)"
+
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+style = "bold white"
+
+[git_branch]
+style = "bold #cba6f7"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "bold #f9e2af"
+format = '([$all_status$ahead_behind]($style) )'
+
+[cmd_duration]
+min_time = 2000
+style = "#6c7086"
+format = "[$duration]($style) "
+
+[status]
+disabled = false
+style = "bold #f38ba8"

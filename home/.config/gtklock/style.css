@@ -1,0 +1,96 @@
+/* Noris gtklock - Catppuccin Mocha */
+
+window {
+    background-image: url("background-blur.jpg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #11111b;
+    color: #cdd6f4;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 14px;
+}
+
+#window-box {
+    margin: 0;
+    padding: 24px;
+}
+
+#greeting-label {
+    font-family: "Dancing Script";
+    font-size: 30px;
+    color: #cdd6f4;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+#clock-label {
+    font-family: "Dancing Script";
+    font-size: 110px;
+    color: #cdd6f4;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+#date-label {
+    font-family: "Dancing Script";
+    font-size: 26px;
+    color: #89b4fa;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+#input-label {
+    color: #a6adc8;
+    font-size: 13px;
+}
+
+#input-field {
+    background-color: rgba(30, 30, 46, 0.85);
+    border: 2px solid #45475a;
+    border-radius: 22px;
+    padding: 8px 16px;
+    color: #cdd6f4;
+    caret-color: #89b4fa;
+    min-height: 28px;
+}
+
+#input-field:focus {
+    border-color: #89b4fa;
+}
+
+#input-field:disabled {
+    opacity: 0.6;
+}
+
+#unlock-button {
+    background-image: none;
+    background-color: #89b4fa;
+    color: #1e1e2e;
+    border: none;
+    border-radius: 16px;
+    padding: 6px 18px;
+    font-weight: bold;
+}
+
+#unlock-button:hover {
+    background-color: #b4befe;
+}
+
+#unlock-button:active {
+    background-color: #74c7ec;
+}
+
+#error-label {
+    color: #f38ba8;
+}
+
+#warning-label {
+    color: #f9e2af;
+}
+
+#message-box label {
+    color: #a6adc8;
+}
+
+#message-scrolled-window {
+    border: none;
+    background: transparent;
+}

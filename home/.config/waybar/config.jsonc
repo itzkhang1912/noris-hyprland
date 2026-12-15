@@ -1,0 +1,187 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 28,
+    "margin-top": 0,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 6,
+    "reload_style_on_change": true,
+    "modules-left": [
+        "hyprland/workspaces",
+        "group/tray-left"
+    ],
+    "modules-center": [
+        "hyprland/window"
+    ],
+    "modules-right": [
+        "clock",
+        "group/expandable"
+    ],
+    "group/tray-left": {
+    "orientation": "horizontal",
+    "modules": [
+        "network",
+        "custom/bluetooth",
+        "tray",
+        "idle_inhibitor",
+        "power-profiles-daemon"
+    ]
+    },
+    "group/expandable": {
+        "orientation": "horizontal",
+        "drawer": {
+            "transition-duration": 300,
+            "children-class": "drawer-child",
+            "transition-left-to-right": false,
+            "click-to-reveal": false
+        },
+        "modules": [
+            "custom/toggle",
+            "pulseaudio",
+            "backlight",
+            "battery"
+        ]
+    },
+    "custom/toggle": {
+        "format": "󰣇",
+        "on-click": "wlogout"
+    },
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "warp-on-scroll": false,
+        "format": "{icon}",
+        "format-icons": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4",
+            "5": "5",
+            "6": "6",
+            "7": "7",
+            "8": "8",
+            "9": "9",
+            "10": "10",
+            "urgent": "⚠"
+        }
+    },
+    "hyprland/window": {
+    "format": "{}",
+    "fallback": "Desktop",
+    "max-length": 45
+    },
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "󰅶",
+            "deactivated": "󰛊"
+        },
+        "tooltip-format-activated": "Caffeine mode: Enabled",
+        "tooltip-format-deactivated": "Caffeine mode: Disabled",
+        "on-click": "/home/khang/.config/hypr/caffeine.sh"
+    },
+    "custom/bluetooth": {
+        "exec": "/home/khang/.config/hypr/bt-status.sh",
+        "return-type": "json",
+        "interval": 15,
+        "signal": 8,
+        "on-click": "if bluetoothctl show | grep -q 'Powered: yes'; then bluetoothctl power off; else bluetoothctl power on; fi; sleep 0.5; pkill -SIGRTMIN+8 waybar",
+        "on-click-right": "kitty --class scratchpad -e bluetui"
+    },
+    "network": {
+    "on-click": "sh -c 'if [ \"$(nmcli radio wifi)\" = \"enabled\" ]; then nmcli radio wifi off; else nmcli radio wifi on; fi'",
+    "format": "{icon}",
+    "format-wifi": "{icon}",
+    "format-ethernet": "󰈀",
+    "format-linked": "󰈀",
+    "format-disconnected": "󰤯",
+    "format-disabled": "󰤮",
+    "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
+    "tooltip-format": "Interface: {ifname}\nIP: {ipaddr}/{cidr}\nGateway: {gwaddr}",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\nInterface: {ifname}\nIP: {ipaddr}/{cidr}\nFrequency: {frequency} GHz",
+    "tooltip-format-disconnected": "Disconnected",
+    "tooltip-format-disabled": "Wi-Fi: Disabled",
+    "on-click-middle": "kitty -e nmtui",
+    "on-click-right": "kitty --class scratchpad -e nmtui"
+    },
+    "tray": {
+        "icon-size": 16,
+        "spacing": 6
+    },
+    "clock": {
+        "interval": 30,
+        "format": "{:%H:%M}",
+        "format-alt": "{:%H:%M · %a %d %b %Y}",
+        "tooltip-format": "<big>{:%B %Y}</big>\n<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "weeks-pos": "right",
+            "format": {
+                "months": "<span color='#7aa2f7'><b>{}</b></span>",
+                "days": "<span color='#c0caf5'>{}</span>",
+                "weeks": "<span color='#565f89'><b>W{}</b></span>",
+                "weekdays": "<span color='#e0af68'><b>{}</b></span>",
+                "today": "<span color='#f7768e'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": {
+            "on-click-right": "mode",
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    },
+    "backlight": {
+        "format": "{percent}% {icon}",
+        "format-icons": ["", "", "", "", "", "", "", "", ""],
+        "min-brightness": 1,
+        "on-scroll-up": "/home/khang/.config/hypr/osd.sh brightness-up",
+        "on-scroll-down": "/home/khang/.config/hypr/osd.sh brightness-down"
+    },
+    "battery": {
+        "bat": "BAT0",
+        "interval": 35,
+        "states": {
+            "warning": 35,
+            "critical": 20
+        },
+        "events": {
+            "on-discharging-warning": "notify-send -u normal 'Low battery' '35% left - time to find a charger.'",
+            "on-discharging-critical": "notify-send -u critical 'Battery critical' '20% left - Charge your device.'",
+            "on-charging-100": "notify-send 'Battery full' 'You can unplug the charger'"
+        },
+        "format": "{capacity}% {icon}",
+        "format-icons": {
+            "default": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+            "charging": ["󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
+        },
+        "tooltip-format": "{timeTo} | {power} W | health {health}%"
+    },
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip-format": "Power profile: {profile}",
+        "tooltip": true,
+        "format-icons": {
+            "default": "",
+            "performance": "",
+            "balanced": "",
+            "power-saver": ""
+        }
+    },
+    "pulseaudio": {
+        "format": "{volume}% {icon}",
+        "format-muted": "{volume}% 󰝟",
+        "format-icons": {
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "on-click": "pavucontrol",
+        "on-scroll-up": "/home/khang/.config/hypr/osd.sh volume-up",
+        "on-scroll-down": "/home/khang/.config/hypr/osd.sh volume-down"
+    },
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "on-click": "wlogout"
+    }
+}

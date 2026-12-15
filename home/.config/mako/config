@@ -1,0 +1,31 @@
+# mako notification daemon - Catppuccin Mocha
+font=JetBrainsMono Nerd Font 11
+background-color=#1e1e2eee
+text-color=#cdd6f4
+border-color=#89b4fa
+border-size=2
+border-radius=12
+padding=12
+margin=8
+width=360
+height=140
+max-visible=3
+anchor=top-right
+default-timeout=8000
+ignore-timeout=0
+icons=1
+icon-path=/usr/share/icons/Adwaita:/usr/share/icons/hicolor
+markup=1
+format=<b>%s</b>\n%b
+
+[urgency=critical]
+border-color=#f38ba8
+background-color=#1e1e2ef5
+default-timeout=0
+
+[urgency=low]
+border-color=#6c7086
+default-timeout=4000
+
+[mode=do-not-disturb]
+invisible=1

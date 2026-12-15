@@ -1,0 +1,40 @@
+# Ignore data, media and secrets so they never get committed by accident.
+
+# media / fonts
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.mp3
+*.mp4
+*.pdf
+*.docx
+*.zip
+
+# generated / backup
+background-blur.jpg
+preview.jpg
+*.log
+*.bak
+*.pacsave
+*.orig
+
+# secrets
+*.key
+*.pem
+*.token
+.env
+secrets/
+id_rsa*
+id_ed25519*
+*password*
+*cookie*
+
+# vcs / caches
+.cache/
+.git/

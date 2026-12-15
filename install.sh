@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Noris dotfiles installer
+# Own dotfiles installer
 #
 # Copies the configs in home/ into $HOME, backing up anything it would
 # overwrite. Absolute paths from the author's machine (/home/khang) are
@@ -59,9 +59,9 @@ if (( ! DRY )); then
             -q:v 3 "$HOME/.config/gtklock/background-blur.jpg" || true
         log "created  .config/gtklock/background-blur.jpg"
     fi
-    if [[ -f "$HOME/wallpaper.jpg" && -d "$HOME/.config/sddm/themes/noris-greeter" ]]; then
-        cp "$HOME/wallpaper.jpg" "$HOME/.config/sddm/themes/noris-greeter/background.jpg"
-        log "created  .config/sddm/themes/noris-greeter/background.jpg"
+    if [[ -f "$HOME/wallpaper.jpg" && -d "$HOME/.config/sddm/themes/own-greeter" ]]; then
+        cp "$HOME/wallpaper.jpg" "$HOME/.config/sddm/themes/own-greeter/background.jpg"
+        log "created  .config/sddm/themes/own-greeter/background.jpg"
     fi
 fi
 
@@ -72,11 +72,11 @@ Done. Remaining manual steps:
   packages      install what you need from packages.txt
   wallpaper     put one at ~/wallpaper.jpg (used by Hyprland, hyprlock, gtklock, SDDM)
   fonts         ttf-jetbrains-mono-nerd + Dancing Script
-  SDDM theme    sudo cp -r ~/.config/sddm/themes/noris-greeter /usr/share/sddm/themes/
+  SDDM theme    sudo cp -r ~/.config/sddm/themes/own-greeter /usr/share/sddm/themes/
                 sudo mkdir -p /etc/sddm.conf.d
                 sudo tee /etc/sddm.conf.d/20-theme.conf <<'CONF'
                 [Theme]
-                Current=noris-greeter
+                Current=own-greeter
                 CursorTheme=breeze_cursors
                 CursorSize=24
                 Font=JetBrainsMono Nerd Font

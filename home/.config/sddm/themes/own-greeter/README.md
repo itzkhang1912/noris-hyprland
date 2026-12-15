@@ -1,4 +1,4 @@
-# Noris Greeter
+# Own Greeter
 
 A clean, modern SDDM greeter theme built with plain Qt6 / QtQuick (no Kirigami,
 no `SddmComponents`).
@@ -12,14 +12,14 @@ no `SddmComponents`).
 ## Install
 
 ```bash
-sudo cp -r noris-greeter /usr/share/sddm/themes/
+sudo cp -r own-greeter /usr/share/sddm/themes/
 ```
 
 `/etc/sddm.conf.d/20-theme.conf`:
 
 ```ini
 [Theme]
-Current=noris-greeter
+Current=own-greeter
 CursorTheme=breeze_cursors
 CursorSize=24
 Font=JetBrainsMono Nerd Font
@@ -31,7 +31,7 @@ Numlock=on
 Preview without logging out:
 
 ```bash
-sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/noris-greeter
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/own-greeter
 ```
 
 ## Configuration

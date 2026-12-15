@@ -1,7 +1,7 @@
-# Noris dotfiles
+# Own dotfiles
 
 My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
-**Catppuccin Mocha** with a custom **Noris Greeter** for SDDM.
+**Catppuccin Mocha** with a custom **Own Greeter** for SDDM.
 
 ```
 .
@@ -16,7 +16,7 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   │   ├── mako/          # notifications
 │   │   ├── wlogout/       # power menu
 │   │   ├── gtklock/       # alternative locker (CSS + custom layout)
-│   │   ├── sddm/themes/noris-greeter/  # login theme (Qt6 QML)
+│   │   ├── sddm/themes/own-greeter/  # login theme (Qt6 QML)
 │   │   ├── gtk-3.0/ gtk-4.0/
 │   │   ├── fastfetch/
 │   │   └── starship.toml
@@ -87,7 +87,7 @@ the fuzzel emoji picker.
 - **Hyprland** is configured in Lua (`hyprland.lua` + `modules/`), including
   Catppuccin colors, animations, rules and scripts for OSD, screenshots and
   clipboard history.
-- **Noris Greeter** (`noris-greeter`) is a Qt6 SDDM theme with a script-font
+- **Own Greeter** (`own-greeter`) is a Qt6 SDDM theme with a script-font
   greeting, clock, session pills, power buttons and a show-password toggle.
 - **fuzzel** handles the launcher, emoji picker, clipboard history and power
   profile menu; wofi is not used.

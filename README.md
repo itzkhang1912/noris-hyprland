@@ -22,7 +22,12 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   │   └── starship.toml
 │   └── .local/share/emoji.txt
 ├── system/logind-lid.conf # optional: don't suspend on lid close
-├── packages.txt
+├── deps/                  # per-distro package lists for install.sh
+│   ├── arch.txt
+│   ├── debian.txt
+│   ├── fedora.txt
+│   └── void.txt
+├── packages.txt           # static Arch reference list
 └── install.sh
 ```
 
@@ -35,22 +40,36 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-`install.sh` copies everything from `home/` into your `$HOME`, rewrites the
-author's `/home/khang` paths to your own home, and moves any file it would
-overwrite into `~/.dotfiles-backup/<timestamp>/`. It never touches system files.
+`install.sh` is interactive and works on **Arch, Debian/Ubuntu/Kali, Fedora
+and Void**. It copies `home/` into `$HOME`, rewrites the author's
+`/home/khang` paths to your own home, and optionally installs packages first.
+
+You choose:
+
+- browser, terminal, file manager and text editor (or keep what you have)
+- archive tools and the base desktop packages (yes/no)
+- what to do with existing config files: backup+replace (default), keep yours,
+  replace, or ask per file
+
+Flags: `--dry-run`, `--no-packages`, `--keep-existing`, `--defaults`,
+`--distro=NAME`, `--help`.
+
+Package lists live in `deps/<distro>.txt` as
+`category|package|command|label`. Arch is tested; Debian, Fedora and Void are
+best effort, and packages that don't exist on your distro are skipped with a
+warning. Hyprland itself may need a third-party repo on Debian/Ubuntu.
 
 ## After installing
 
-Install what you need from `packages.txt`, then:
-
 - Put a wallpaper at `~/wallpaper.jpg` (used by Hyprland, hyprlock, gtklock and
   the SDDM theme). It is not included in the repo.
-- Install the fonts: `ttf-jetbrains-mono-nerd` and Dancing Script.
+- Install the fonts if your distro doesn't have them: JetBrains Mono Nerd Font
+  and Dancing Script.
 - Install the SDDM theme (see the comment at the bottom of `install.sh`).
 - Optional: `system/logind-lid.conf` if you don't want the laptop to suspend
   when the lid closes.
-- If you remove Plasma: install `qt6ct` and set `QT_QPA_PLATFORMTHEME=qt6ct`, or
-  Qt apps lose their dark theme.
+- If you remove Plasma: `qt6ct` is installed by the base package list and
+  `QT_QPA_PLATFORMTHEME=qt6ct` is set in `env.lua`.
 
 ## Theming
 

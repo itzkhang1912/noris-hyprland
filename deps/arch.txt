@@ -1,0 +1,73 @@
+# category|package|command|label
+# command is only used for browser/terminal/filemanager (written into vars.lua)
+
+browser|helium-browser-bin|helium-browser|Helium
+browser|thorium-browser-avx2-bin|thorium-browser-avx2|Thorium
+browser|firefox|firefox|Firefox
+browser|chromium|chromium|Chromium
+browser|brave-bin|brave|Brave
+
+terminal|kitty|kitty|Kitty
+terminal|alacritty|alacritty|Alacritty
+terminal|foot|foot|Foot
+terminal|konsole|konsole|Konsole
+terminal|wezterm|wezterm|WezTerm
+
+filemanager|thunar|thunar|Thunar
+filemanager|dolphin|dolphin|Dolphin
+filemanager|nautilus|nautilus|Nautilus
+filemanager|pcmanfm-qt|pcmanfm-qt|PCManFM-Qt
+
+editor|mousepad||Mousepad
+editor|gnome-text-editor||GNOME Text Editor
+editor|kate||Kate
+editor|neovim||Neovim
+editor|code||VS Code
+editor|helix||Helix
+
+archive|7zip||7-Zip
+archive|unzip||unzip
+archive|zip||zip
+archive|file-roller||File Roller
+
+base|hyprland||Hyprland
+base|hypridle||Hypridle
+base|hyprlock||Hyprlock
+base|uwsm||UWSM
+base|xdg-desktop-portal-hyprland||XDG portal
+base|polkit||Polkit
+base|hyprpolkitagent||Polkit agent
+base|sddm||SDDM
+base|waybar||Waybar
+base|fuzzel||Fuzzel
+base|mako||Mako
+base|wlogout||wlogout
+base|swaybg||swaybg
+base|pipewire||PipeWire
+base|pipewire-pulse||PipeWire Pulse
+base|wireplumber||Wireplumber
+base|networkmanager||NetworkManager
+base|bluez||BlueZ
+base|bluez-utils||BlueZ utils
+base|power-profiles-daemon||Power profiles
+base|upower||UPower
+base|fcitx5||Fcitx5
+base|starship||Starship
+base|fastfetch||Fastfetch
+base|ttf-jetbrains-mono-nerd||JetBrains Mono Nerd
+base|qt6ct||Qt6ct
+base|qt6-svg||Qt6 SVG
+base|qt6-declarative||Qt6 Declarative
+base|matugen||Matugen
+base|imagemagick||ImageMagick
+base|ffmpeg||FFmpeg
+base|wl-clipboard||wl-clipboard
+base|cliphist||cliphist
+base|wtype||wtype
+base|grim||grim
+base|slurp||slurp
+base|satty||satty
+base|brightnessctl||brightnessctl
+base|playerctl||playerctl
+base|pavucontrol||pavucontrol
+base|gtklock||gtklock

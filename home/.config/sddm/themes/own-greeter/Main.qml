@@ -161,86 +161,6 @@ Rectangle {
         onClicked: password.forceActiveFocus()
     }
 
-    // ---- Top-right quick controls ----
-    Row {
-        id: topControls
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.topMargin: Math.round(root.height * 0.03)
-        anchors.rightMargin: Math.round(root.width * 0.025)
-        spacing: 10
-        opacity: root.fadeOut ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: 350 } }
-
-        // Keyboard layout
-        Rectangle {
-            height: 34
-            width: kbRow.implicitWidth + 28
-            radius: height / 2
-            color: Qt.rgba(30 / 255, 30 / 255, 46 / 255, 0.72)
-            border.width: 1
-            border.color: root.surface1
-
-            Row {
-                id: kbRow
-                anchors.centerIn: parent
-                spacing: 8
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: keyboard.layouts && keyboard.layouts.length > 0
-                          ? keyboard.layouts[keyboard.currentLayout].toUpperCase()
-                          : "US"
-                    font.family: root.mono
-                    font.pixelSize: 13
-                    color: root.text
-                }
-            }
-
-            MouseArea {
-                id: kbArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: keyboard.layouts && keyboard.layouts.length > 1
-                             ? Qt.PointingHandCursor
-                             : Qt.ArrowCursor
-                onClicked: {
-                    if (!keyboard.layouts || keyboard.layouts.length < 2)
-                        return
-                    keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length
-                }
-
-                ToolTip.visible: kbArea.containsMouse
-                ToolTip.text: keyboard.layouts && keyboard.layouts.length > 1
-                              ? qsTr("Click to switch keyboard layout")
-                              : qsTr("Only one keyboard layout configured")
-            }
-        }
-
-        // Caps lock indicator
-        Rectangle {
-            visible: keyboard.capsLock
-            height: 34
-            width: capsText.implicitWidth + 24
-            radius: height / 2
-            color: Qt.rgba(249 / 255, 226 / 255, 175 / 255, 0.16)
-            border.width: 1
-            border.color: root.yellow
-
-            Text {
-                id: capsText
-                anchors.centerIn: parent
-                text: "CAPS"
-                font.family: root.mono
-                font.pixelSize: 12
-                font.bold: true
-                color: root.yellow
-            }
-        }
-
-        // add more top-right controls here (numlock, battery, accessibility...)
-    }
-
     // ---- Center cluster ----
     Column {
         id: centerColumn
@@ -248,8 +168,6 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -Math.round(root.height * 0.03)
         spacing: Math.round(root.height * 0.008)
-        opacity: root.fadeOut ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: 350 } }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -381,7 +299,7 @@ Rectangle {
                         anchors.centerIn: parent
                         width: Math.round(parent.height * 0.55)
                         height: width
-                        visible: root.busy
+                        visible: root.busy && !root.fadeOut
                         running: root.busy
                         color: submitArea.containsMouse ? root.base : root.blue
                     }
@@ -390,7 +308,7 @@ Rectangle {
                         anchors.centerIn: parent
                         width: Math.round(parent.height * 0.46)
                         height: width
-                        visible: !root.busy
+                        visible: !root.busy && !root.fadeOut
                         kind: "arrow"
                         color: submitArea.containsMouse ? root.base : root.subtext
                     }
@@ -511,6 +429,17 @@ Rectangle {
                     }
                 }
             }
+        }
+    }
+
+    // Fade the whole screen to black after a successful login
+    Rectangle {
+        anchors.fill: parent
+        color: "black"
+        opacity: root.fadeOut ? 1 : 0
+        visible: root.fadeOut || opacity > 0
+        Behavior on opacity {
+            NumberAnimation { duration: 450; easing.type: Easing.OutCubic }
         }
     }
 

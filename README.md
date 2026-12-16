@@ -34,7 +34,7 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 ## Install
 
 ```bash
-git clone <this-repo> ~/dotfiles
+git clone https://github.com/itzkhang1912/hyprland-dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh --dry-run   # see what it would do
 ./install.sh

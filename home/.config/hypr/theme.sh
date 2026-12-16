@@ -12,6 +12,7 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/ui.sh"
 apply=1
 sync_lock=0
 img=""
@@ -34,8 +35,7 @@ if [[ -z "$img" ]]; then
                 \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null
         } | awk '!seen[$0]++'
     )
-    sel=$(printf '%s\n' "$add_entry" "${imgs[@]}" | fuzzel --dmenu --prompt 'Theme  ' \
-        --placeholder 'Pick a wallpaper…' --lines 10 --width 60) || exit 0
+    sel=$(printf '%s\n' "$add_entry" "${imgs[@]}" | ui_pick 'Theme' 10 60 0 'Pick a wallpaper…') || exit 0
 
     if [[ "$sel" == "$add_entry" ]]; then
         picked=$(python "$script_dir/pick-file.py") || exit 0

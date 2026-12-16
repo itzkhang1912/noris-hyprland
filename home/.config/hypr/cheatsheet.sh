@@ -2,6 +2,8 @@
 # Quick keybind reference. Open with SUPER + /.
 
 set -uo pipefail
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/ui.sh"
 
 list=$(
     cat <<'EOF'
@@ -33,13 +35,11 @@ SUPER + V                Clipboard history
 SUPER + .                Emoji picker
 SUPER + SHIFT + S        Screenshot region
 SUPER + SHIFT + T        Change theme
-SUPER + SPACE            Toggle keyboard language(fcitx5)
+SUPER + SPACE            Toggle keyboard language (fcitx5)
 ── Media ────────────────────────────
 XF86 volume / brightness keys
 XF86 play / next / prev
 EOF
 )
 
-printf '%s\n' "$list" \
-    | fuzzel --dmenu --no-sort --prompt 'Keys  ' \
-        --placeholder 'Filter keybinds…' --lines 20 --width 60
+printf '%s\n' "$list" | ui_pick 'Keys' 20 60 1 'Filter keybinds…'

@@ -2,6 +2,8 @@
 # One fuzzel menu for the desktop scripts.
 
 set -uo pipefail
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/ui.sh"
 
 choice=$(printf '%s\n' \
     "Change theme" \
@@ -11,7 +13,7 @@ choice=$(printf '%s\n' \
     "Lock screen" \
     "Power menu" \
     "Keybind cheatsheet" \
-    | fuzzel --dmenu --prompt '  ' --placeholder 'Pick an action…' --lines 7 --width 40) || exit 0
+    | ui_pick 'Menu' 7 40 0 'Pick an action…') || exit 0
 
 case "$choice" in
     "Change theme")       exec "$HOME/.config/hypr/theme.sh" ;;

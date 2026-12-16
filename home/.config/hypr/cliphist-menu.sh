@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Clipboard history picker (fuzzel).
-choice=$(printf "󰃢  Clear History\n%s" "$(cliphist list)" | fuzzel --dmenu --prompt "Clipboard  " --placeholder 'Search clipboard…' --lines 15 --width 60)
+# Clipboard history picker (rofi/fuzzel).
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/ui.sh"
+
+choice=$(printf "󰃢  Clear History\n%s" "$(cliphist list)" | ui_pick 'Clipboard' 15 60 0 'Search clipboard…')
 
 if [[ "$choice" == "󰃢  Clear History" ]]; then
     cliphist wipe && wl-copy -c

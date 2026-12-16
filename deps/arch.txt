@@ -103,3 +103,4 @@ base|brightnessctl||brightnessctl
 base|playerctl||playerctl
 base|pavucontrol||pavucontrol
 base|gtklock||gtklock
+base|rofi||Rofi

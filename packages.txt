@@ -10,6 +10,7 @@ uwsm
 # Bar / launcher / notifications
 waybar
 fuzzel
+rofi
 mako
 wlogout
 

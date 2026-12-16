@@ -2,12 +2,13 @@
 # ~/.bashrc
 #
 
-# Added by Antigravity CLI installer
+# Local binaries
 export PATH="$HOME/.local/bin:$PATH"
 
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
+# Colors
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 
@@ -17,28 +18,33 @@ HISTSIZE=10000
 HISTFILESIZE=20000
 shopt -s histappend checkwinsize
 
-eval "$(starship init bash)"
+# Prompt
+if command -v starship >/dev/null 2>&1; then
+    eval "$(starship init bash)"
+fi
 
+# Package manager shortcuts
+if command -v pacman >/dev/null 2>&1; then
+    alias update='sudo pacman -Syu'
+    alias install='sudo pacman -S'
+    alias uninstall='sudo pacman -Rns'
+    alias list-package='pacman -Qe'
+elif command -v apt-get >/dev/null 2>&1; then
+    alias update='sudo apt-get update && sudo apt-get upgrade'
+    alias install='sudo apt-get install'
+    alias uninstall='sudo apt-get remove'
+    alias list-package='apt-mark showmanual'
+elif command -v dnf >/dev/null 2>&1; then
+    alias update='sudo dnf upgrade --refresh'
+    alias install='sudo dnf install'
+    alias uninstall='sudo dnf remove'
+    alias list-package='dnf list installed'
+elif command -v xbps-install >/dev/null 2>&1; then
+    alias update='sudo xbps-install -Su'
+    alias install='sudo xbps-install'
+    alias uninstall='sudo xbps-remove -R'
+    alias list-package='xbps-query -l'
+fi
 
-# Command shortcuts
-alias update='sudo pacman -Syu'
-alias install='sudo pacman -S'
-alias remove='sudo pacman -Rns'
-alias uninstall='sudo pacman -Rns'
-alias list-package='pacman -Qe'
-
-# Touchpad control (Hyprland)
-unalias enabletouchpad disabletouchpad 2>/dev/null
-enabletouchpad()  { hyprctl eval 'hl.device({ name = "synps/2-synaptics-touchpad", enabled = true })'; }
-disabletouchpad() { hyprctl eval 'hl.device({ name = "synps/2-synaptics-touchpad", enabled = false })'; }
-
-# Fastfetch shortcut
-alias fetch='fastfetch --logo-type kitty-direct --logo ~/profile.png'
-
-# YT-DLP shortcut
-getmp3() {
-    read -rp "Paste the link to download: " url
-    yt-dlp -x --audio-format mp3 --audio-quality 0 \
-        --embed-thumbnail --add-metadata \
-        -o "$HOME/Music/%(title)s.%(ext)s" "$url"
-}
+# Window manager
+alias reload='hyprctl reload'

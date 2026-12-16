@@ -13,7 +13,7 @@ choice=$(printf '%s\n' \
     "Lock screen" \
     "Power menu" \
     "Keybind cheatsheet" \
-    | ui_pick 'Menu' 7 40 0 'Pick an action…') || exit 0
+    | ui_pick '  ' 7 40 0 'Pick an action…') || exit 0
 
 case "$choice" in
     "Change theme")       exec "$HOME/.config/hypr/theme.sh" ;;

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://f.ironb.ar/schema.json",
+  "icon_theme": "Adwaita",
+
+  "start": [
+    {
+      "type": "custom",
+      "name": "launcher",
+      "bar": [
+        { "type": "button", "label": "", "on_click": "!rofi -show drun" }
+      ]
+    },
+    { "type": "workspaces" }
+  ],
+
+  "center": [
+    { "type": "focused" }
+  ],
+
+  "end": [
+    { "type": "tray" },
+    { "type": "network_manager" },
+    { "type": "bluetooth" },
+    { "type": "power_profiles" },
+    { "type": "volume" },
+    { "type": "brightness" },
+    {
+      "type": "battery",
+      "show_if": "ls /sys/class/power_supply/ | grep -q '^BAT'"
+    },
+    { "type": "notifications" },
+    { "type": "clock" },
+    {
+      "type": "custom",
+      "name": "power",
+      "bar": [
+        { "type": "button", "label": "", "on_click": "!wlogout" }
+      ]
+    }
+  ]
+}

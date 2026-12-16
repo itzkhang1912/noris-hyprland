@@ -13,6 +13,7 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   │   ├── foot/          # terminal
 │   │   ├── rofi/          # launcher + dmenu pickers
 │   │   ├── waybar/        # status bar
+│   │   ├── ironbar/       # alternative bar
 │   │   ├── mako/          # notifications
 │   │   ├── wlogout/       # power menu
 │   │   ├── gtklock/       # alternative locker (CSS + custom layout)

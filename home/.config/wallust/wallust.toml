@@ -8,4 +8,3 @@ threshold = 11
 
 [templates]
 hyprland = { template = 'templates/hyprland.lua', target = '~/.config/hypr/modules/colors.lua' }
-kitty    = { template = 'templates/kitty.conf',   target = '~/.config/kitty/wallust-theme.conf' }

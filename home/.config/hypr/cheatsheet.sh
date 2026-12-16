@@ -6,7 +6,7 @@ set -uo pipefail
 list=$(
     cat <<'EOF'
 ── Apps ─────────────────────────────
-SUPER + T                Terminal (kitty)
+SUPER + T                Terminal (foot)
 SUPER + B                Browser (Helium)
 SUPER + E                File manager (Thunar)
 SUPER + A                App launcher (fuzzel)

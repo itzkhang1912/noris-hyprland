@@ -11,7 +11,6 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   │   ├── hypr/          # Hyprland (Lua config), hypridle, hyprlock, theme.sh, helper scripts
 │   │   ├── wallust/       # wallpaper → palette templates
 │   │   ├── foot/          # terminal
-│   │   ├── kitty/         # old terminal
 │   │   ├── fuzzel/        # launcher + dmenu pickers
 │   │   ├── waybar/        # status bar
 │   │   ├── mako/          # notifications
@@ -72,23 +71,24 @@ The installer still understands other distro names if you add
 ## Theming
 
 `Super+Shift+T` picks a wallpaper with fuzzel, regenerates the palette and
-reloads Hyprland, kitty and the wallpaper.
+reloads Hyprland and the wallpaper.
 
 - Put images in `~/wallpapers` (also checks `~/Pictures` and `~/wallpaper.jpg`).
 - The first entry, **Add wallpaper…**, opens a file chooser and copies the
   chosen image into `~/wallpapers`.
 - With **wallust** installed (`yay -S wallust`), it uses the templates in
-  `.config/wallust/` to write `.config/hypr/modules/colors.lua` and
-  `.config/kitty/wallust-theme.conf`.
+  `.config/wallust/` to write `.config/hypr/modules/colors.lua`.
 - If wallust isn't installed but **matugen** is (`sudo pacman -S matugen`), it
-  uses the Material You templates in `.config/matugen/` for the same files.
-- Otherwise it falls back to ImageMagick, which writes the same two files with
-  a simpler palette.
-- The chosen image is copied to `~/wallpaper.jpg`, so hyprlock, gtklock and the
-  SDDM theme pick it up too.
+  uses the Material You templates in `.config/matugen/` for the same file.
+- Otherwise it falls back to ImageMagick, which writes the same file with a
+  simpler palette.
+- The chosen image is copied to `~/wallpaper.jpg`, so autostart and the SDDM
+  theme pick it up. The lock screen uses `~/wallpaper-lock.jpg` and only follows
+  with `theme.sh --sync-lock`.
 
-Hyprland reads its border colors from `modules/colors.lua`, and kitty includes
-`wallust-theme.conf`, so the switch is live without restarting anything.
+Hyprland reads its border colors from `modules/colors.lua`, so the switch is
+live without restarting anything. foot does not reload its colors at runtime;
+new foot windows pick up the palette, existing ones keep theirs.
 
 ## What is not included
 

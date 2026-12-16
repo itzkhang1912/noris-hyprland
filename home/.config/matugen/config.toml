@@ -12,6 +12,3 @@ source_color_index = 0
 input_path = './templates/hyprland.lua'
 output_path = '~/.config/hypr/modules/colors.lua'
 
-[templates.kitty]
-input_path = './templates/kitty.conf'
-output_path = '~/.config/kitty/wallust-theme.conf'

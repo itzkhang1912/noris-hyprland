@@ -92,7 +92,6 @@ if (( apply )); then
     setsid swaybg -i "$HOME/wallpaper.jpg" -m fill >/dev/null 2>&1 &
 
     hyprctl reload >/dev/null
-    for p in $(pidof kitty); do kill -SIGUSR1 "$p" 2>/dev/null || true; done
 
     # gtklock blur follows the lock wallpaper, not the desktop one.
     if [[ -f "$lock" ]] && command -v ffmpeg >/dev/null 2>&1 && [[ -d "$HOME/.config/gtklock" ]]; then

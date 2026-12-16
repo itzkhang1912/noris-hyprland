@@ -88,7 +88,7 @@
         "interval": 15,
         "signal": 8,
         "on-click": "if bluetoothctl show | grep -q 'Powered: yes'; then bluetoothctl power off; else bluetoothctl power on; fi; sleep 0.5; pkill -SIGRTMIN+8 waybar",
-        "on-click-right": "kitty --class scratchpad -e bluetui"
+        "on-click-right": "foot --app-id=scratchpad -e bluetui"
     },
     "network": {
     "on-click": "sh -c 'if [ \"$(nmcli radio wifi)\" = \"enabled\" ]; then nmcli radio wifi off; else nmcli radio wifi on; fi'",
@@ -103,8 +103,8 @@
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\nInterface: {ifname}\nIP: {ipaddr}/{cidr}\nFrequency: {frequency} GHz",
     "tooltip-format-disconnected": "Disconnected",
     "tooltip-format-disabled": "Wi-Fi: Disabled",
-    "on-click-middle": "kitty -e nmtui",
-    "on-click-right": "kitty --class scratchpad -e nmtui"
+    "on-click-middle": "foot -e nmtui",
+    "on-click-right": "foot --app-id=scratchpad -e nmtui"
     },
     "tray": {
         "icon-size": 16,

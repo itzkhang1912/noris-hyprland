@@ -145,8 +145,7 @@ resolve_cmd() {
         local app="${cmd#tui:}"
         local term="${APPS[terminal]:-}"
         if [[ -z "$term" ]]; then
-            if command -v kitty >/dev/null 2>&1; then term=kitty
-            elif command -v foot >/dev/null 2>&1; then term=foot
+            if command -v foot >/dev/null 2>&1; then term=foot
             else term=xterm
             fi
         fi

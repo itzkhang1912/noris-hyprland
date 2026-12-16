@@ -389,8 +389,12 @@ patch_vars
 if ((!DRY)); then
     find "$HOME/.config/hypr" "$HOME/.config/gtklock" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 
-    if [[ -f "$HOME/wallpaper.jpg" ]] && command -v ffmpeg >/dev/null 2>&1; then
-        ffmpeg -y -loglevel error -i "$HOME/wallpaper.jpg" \
+    if [[ -f "$HOME/wallpaper.jpg" && ! -f "$HOME/wallpaper-lock.jpg" ]]; then
+        cp "$HOME/wallpaper.jpg" "$HOME/wallpaper-lock.jpg"
+        log "created  wallpaper-lock.jpg"
+    fi
+    if [[ -f "$HOME/wallpaper-lock.jpg" ]] && command -v ffmpeg >/dev/null 2>&1; then
+        ffmpeg -y -loglevel error -i "$HOME/wallpaper-lock.jpg" \
             -vf "gblur=sigma=30,eq=brightness=-0.12:saturation=0.85" \
             -q:v 3 "$HOME/.config/gtklock/background-blur.jpg" || true
         log "created  .config/gtklock/background-blur.jpg"

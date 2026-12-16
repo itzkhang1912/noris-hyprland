@@ -1,21 +1,26 @@
 #!/usr/bin/env bash
 # Pick a wallpaper, regenerate the palette and reload the themed parts.
 #
-#   theme.sh                 fuzzel picker
-#   theme.sh IMAGE           use IMAGE
-#   theme.sh IMAGE --no-apply  only regenerate colors
+#   theme.sh                    fuzzel picker (desktop only)
+#   theme.sh IMAGE              use IMAGE (desktop only)
+#   theme.sh --sync-lock        also update the lock screen wallpaper
+#   theme.sh IMAGE --no-apply   only regenerate colors
 #
+# The desktop wallpaper is ~/wallpaper.jpg. The lock screen uses
+# ~/wallpaper-lock.jpg so changing the desktop theme doesn't change it.
 # Wallpapers are searched in ~/wallpapers, ~/Pictures and ~/wallpaper.jpg.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 apply=1
+sync_lock=0
 img=""
 
 for arg in "$@"; do
     case "$arg" in
-        --no-apply) apply=0 ;;
-        *) img="$arg" ;;
+        --no-apply)  apply=0 ;;
+        --sync-lock) sync_lock=1 ;;
+        *)           img="$arg" ;;
     esac
 done
 
@@ -64,21 +69,38 @@ else
 fi
 
 if (( apply )); then
-    if [[ "$(readlink -f "$img")" != "$(readlink -f "$HOME/wallpaper.jpg")" ]]; then
+    lock="$HOME/wallpaper-lock.jpg"
+
+    # Never lose the wallpaper we're replacing.
+    if [[ -f "$HOME/wallpaper.jpg" ]] \
+        && [[ "$(readlink -f "$img")" != "$(readlink -f "$HOME/wallpaper.jpg")" ]]; then
+        mkdir -p "$HOME/wallpapers"
+        h=$(sha256sum "$HOME/wallpaper.jpg" | cut -d' ' -f1)
+        if ! find "$HOME/wallpapers" -maxdepth 1 -type f -exec sha256sum {} + 2>/dev/null | grep -q "^$h"; then
+            cp -f "$HOME/wallpaper.jpg" "$HOME/wallpapers/previous-$(date +%Y%m%d-%H%M%S).jpg"
+        fi
         cp -f "$img" "$HOME/wallpaper.jpg"
+    fi
+
+    # Seed the lock wallpaper once; only update it when asked.
+    [[ -f "$lock" ]] || cp -f "$HOME/wallpaper.jpg" "$lock"
+    if (( sync_lock )); then
+        cp -f "$HOME/wallpaper.jpg" "$lock"
     fi
 
     pkill -x swaybg 2>/dev/null || true
     setsid swaybg -i "$HOME/wallpaper.jpg" -m fill >/dev/null 2>&1 &
 
     hyprctl reload >/dev/null
-    if pidof kitty >/dev/null; then kill -SIGUSR1 "$(pidof kitty)"; fi
+    for p in $(pidof kitty); do kill -SIGUSR1 "$p" 2>/dev/null || true; done
 
-    # Keep the gtklock blur in sync with the new wallpaper.
-    if command -v ffmpeg >/dev/null 2>&1 && [[ -d "$HOME/.config/gtklock" ]]; then
-        ffmpeg -y -loglevel error -i "$HOME/wallpaper.jpg" \
-            -vf "gblur=sigma=30,eq=brightness=-0.12:saturation=0.85" \
-            -q:v 3 "$HOME/.config/gtklock/background-blur.jpg" || true
+    # gtklock blur follows the lock wallpaper, not the desktop one.
+    if [[ -f "$lock" ]] && command -v ffmpeg >/dev/null 2>&1 && [[ -d "$HOME/.config/gtklock" ]]; then
+        if (( sync_lock )) || [[ ! -f "$HOME/.config/gtklock/background-blur.jpg" ]]; then
+            ffmpeg -y -loglevel error -i "$lock" \
+                -vf "gblur=sigma=30,eq=brightness=-0.12:saturation=0.85" \
+                -q:v 3 "$HOME/.config/gtklock/background-blur.jpg" || true
+        fi
     fi
 
     notify-send -i "$HOME/wallpaper.jpg" "Theme updated" "$(basename "$img")"

@@ -14,7 +14,7 @@ mako
 wlogout
 
 # Terminal / shell
-kitty
+foot
 bash
 starship
 

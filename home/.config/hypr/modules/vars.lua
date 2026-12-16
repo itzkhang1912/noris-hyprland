@@ -5,7 +5,7 @@ local home = (os and os.getenv("HOME")) or "/home/khang"
 
 local vars = {
     home        = home,
-    terminal    = "kitty",
+    terminal    = "foot",
     fileManager = "thunar",
     launcher    = "fuzzel",
     browser     = "helium-browser",

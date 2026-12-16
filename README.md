@@ -10,7 +10,8 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   ├── .config/
 │   │   ├── hypr/          # Hyprland (Lua config), hypridle, hyprlock, theme.sh, helper scripts
 │   │   ├── wallust/       # wallpaper → palette templates
-│   │   ├── kitty/         # terminal
+│   │   ├── foot/          # terminal
+│   │   ├── kitty/         # old terminal
 │   │   ├── fuzzel/        # launcher + dmenu pickers
 │   │   ├── waybar/        # status bar
 │   │   ├── mako/          # notifications
@@ -23,10 +24,7 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   └── .local/share/emoji.txt
 ├── system/logind-lid.conf # optional: don't suspend on lid close
 ├── deps/                  # per-distro package lists for install.sh
-│   ├── arch.txt
-│   ├── debian.txt
-│   ├── fedora.txt
-│   └── void.txt
+│   └── arch.txt
 ├── packages.txt           # static Arch reference list
 └── install.sh
 ```
@@ -40,9 +38,10 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-`install.sh` is interactive and works on **Arch, Debian/Ubuntu/Kali, Fedora
-and Void**. It copies `home/` into `$HOME`, rewrites the author's
-`/home/khang` paths to your own home, and optionally installs packages first.
+`install.sh` is interactive and is **Arch-focused**: it ships an Arch package
+list and only the Arch path is tested. It copies `home/` into `$HOME`, rewrites
+the author's `/home/khang` paths to your own home, and optionally installs
+packages first.
 
 You choose:
 
@@ -54,10 +53,9 @@ You choose:
 Flags: `--dry-run`, `--no-packages`, `--keep-existing`, `--defaults`,
 `--distro=NAME`, `--help`.
 
-Package lists live in `deps/<distro>.txt` as
-`category|package|command|label`. Arch is tested; Debian, Fedora and Void are
-best effort, and packages that don't exist on your distro are skipped with a
-warning. Hyprland itself may need a third-party repo on Debian/Ubuntu.
+Package lists live in `deps/arch.txt` as `category|package|command|label`.
+The installer still understands other distro names if you add
+`deps/<distro>.txt` yourself, but only Arch ships here.
 
 ## After installing
 

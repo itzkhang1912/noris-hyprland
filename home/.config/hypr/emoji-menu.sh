@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Emoji picker: rofi/fuzzel + a local emoji list (copied from wofi-emoji).
+# Emoji picker: rofi + a local emoji list (copied from wofi-emoji).
 # Types the emoji into the focused window and copies it to the clipboard.
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

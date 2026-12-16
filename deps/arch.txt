@@ -71,7 +71,6 @@ base|polkit||Polkit
 base|hyprpolkitagent||Polkit agent
 base|sddm||SDDM
 base|waybar||Waybar
-base|fuzzel||Fuzzel
 base|mako||Mako
 base|wlogout||wlogout
 base|swaybg||swaybg

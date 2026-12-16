@@ -12,7 +12,6 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   │   ├── wallust/       # wallpaper → palette templates
 │   │   ├── foot/          # terminal
 │   │   ├── rofi/          # launcher + dmenu pickers
-│   │   ├── fuzzel/        # picker fallback
 │   │   ├── waybar/        # status bar
 │   │   ├── mako/          # notifications
 │   │   ├── wlogout/       # power menu
@@ -71,7 +70,7 @@ The installer still understands other distro names if you add
 
 ## Theming
 
-`Super+Shift+T` picks a wallpaper with rofi (or fuzzel), regenerates the palette and
+`Super+Shift+T` picks a wallpaper with rofi, regenerates the palette and
 reloads Hyprland and the wallpaper.
 
 - Put images in `~/wallpapers` (also checks `~/Pictures` and `~/wallpaper.jpg`).
@@ -98,7 +97,7 @@ the SDDM background, fonts and preview images. `.gitignore` blocks the common
 ones anyway.
 
 The only data file included is `.local/share/emoji.txt`, the emoji list used by
-the rofi/fuzzel emoji picker.
+the rofi emoji picker.
 
 ## Key pieces
 
@@ -107,8 +106,7 @@ the rofi/fuzzel emoji picker.
   clipboard history.
 - **Own Greeter** (`own-greeter`) is a Qt6 SDDM theme with a script-font
   greeting, clock, session pills, power buttons and a show-password toggle.
-- **rofi** is the primary launcher/picker, with **fuzzel** as a fallback; the
-  same scripts drive the emoji picker, clipboard history, rice menu and
+- **rofi** is the launcher/picker (wofi is the fallback); the same scripts drive the emoji picker, clipboard history, rice menu and
   cheatsheet.
 - **hyprlock** is the daily driver; **gtklock** is themed as an alternative.
 - `Super+R` opens a rice menu (theme, screenshot, clipboard, emoji, lock, power,
@@ -119,4 +117,4 @@ the rofi/fuzzel emoji picker.
 - [Catppuccin](https://github.com/catppuccin) for the palette
 - [Dancing Script](https://fonts.google.com/specimen/Dancing+Script) (SIL OFL)
 - [JetBrains Mono Nerd Font](https://github.com/ryanoasis/nerd-fonts)
-- The Hyprland, waybar, rofi, fuzzel, mako and SDDM communities
+- The Hyprland, waybar, rofi, mako and SDDM communities

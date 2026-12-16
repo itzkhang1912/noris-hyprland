@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared picker for the menu scripts: rofi when available, fuzzel otherwise.
+# Shared picker for the menu scripts: rofi when available, wofi otherwise.
 # Usage: ui_pick PROMPT [LINES] [WIDTH] [NO_SORT] [PLACEHOLDER]
 
 ui_pick() {
@@ -10,11 +10,8 @@ ui_pick() {
         local args=(-dmenu -p "$prompt")
         if ((no_sort)); then args+=(-no-sort); fi
         rofi "${args[@]}"
-    elif command -v fuzzel >/dev/null 2>&1; then
-        local args=(--dmenu --prompt "$prompt  " --placeholder "$placeholder"
-                    --lines "$lines" --width "$width")
-        if ((no_sort)); then args+=(--no-sort); fi
-        fuzzel "${args[@]}"
+    elif command -v wofi >/dev/null 2>&1; then
+        wofi --dmenu --prompt "$prompt"
     else
         return 1
     fi

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pick a wallpaper, regenerate the palette and reload the themed parts.
 #
-#   theme.sh                    fuzzel picker (desktop only)
+#   theme.sh                    rofi picker (desktop only)
 #   theme.sh IMAGE              use IMAGE (desktop only)
 #   theme.sh --sync-lock        also update the lock screen wallpaper
 #   theme.sh IMAGE --no-apply   only regenerate colors

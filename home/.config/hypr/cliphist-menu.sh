@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Clipboard history picker (rofi/fuzzel).
+# Clipboard history picker (rofi).
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$script_dir/ui.sh"

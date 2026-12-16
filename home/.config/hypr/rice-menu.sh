@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One fuzzel menu for the desktop scripts.
+# One rofi menu for the desktop scripts.
 
 set -uo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

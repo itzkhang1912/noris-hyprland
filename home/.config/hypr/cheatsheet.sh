@@ -11,7 +11,7 @@ list=$(
 SUPER + T                Terminal (foot)
 SUPER + B                Browser (Helium)
 SUPER + E                File manager (Thunar)
-SUPER + A                App launcher (fuzzel)
+SUPER + A                App launcher (rofi)
 SUPER + R                Rice menu
 SUPER + /                This cheatsheet
 ── Windows ──────────────────────────

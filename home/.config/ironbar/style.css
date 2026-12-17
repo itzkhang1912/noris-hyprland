@@ -13,11 +13,15 @@
     --yellow: #f9e2af;
     --mauve: #cba6f7;
     --teal: #94e2d5;
+
+    --pill: rgba(26, 27, 38, 0.85);
+    --pill-border: rgba(137, 180, 250, 0.15);
+    --pill-hover: rgba(137, 180, 250, 0.18);
 }
 
 * {
     font-family: "JetBrainsMono Nerd Font";
-    font-size: 13px;
+    font-size: 11px;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -29,31 +33,47 @@ window {
 }
 
 #bar {
-    background-color: rgba(17, 17, 27, 0.85);
-    border: 1px solid rgba(137, 180, 250, 0.18);
-    border-radius: 14px;
-    margin: 4px 8px;
-    padding: 0 8px;
+    background-color: transparent;
+    padding: 0 4px;
     color: var(--text);
 }
 
-button {
-    border-radius: 8px;
+/* each widget/group is its own pill, like waybar */
+#start > *,
+#end > *,
+#center > * {
+    background-color: var(--pill);
+    border: 1px solid var(--pill-border);
+    border-radius: 20px;
+    margin: 2px 3px;
     padding: 0 8px;
-    margin: 2px;
-    color: var(--text);
+}
+
+#center > * {
+    padding: 0 14px;
+}
+
+image {
+    -gtk-icon-size: 16px;
+}
+
+/* buttons inside the pills */
+button {
+    border-radius: 16px;
+    padding: 0 6px;
+    margin: 0;
 }
 
 button:hover,
 button:active {
-    background-color: var(--surface0);
+    background-color: var(--pill-hover);
 }
 
 /* workspaces */
 .workspaces .item {
-    border-radius: 8px;
-    padding: 0 7px;
-    margin: 2px 1px;
+    border-radius: 999px;
+    padding: 0 6px;
+    margin: 2px;
     color: var(--subtext0);
 }
 
@@ -62,29 +82,23 @@ button:active {
 }
 
 .workspaces .item.focused {
-    background-color: var(--surface0);
+    background-color: rgba(137, 180, 250, 0.25);
     color: var(--blue);
     font-weight: bold;
 }
 
 .workspaces .item.urgent {
-    background-color: var(--red);
-    color: var(--base);
+    background-color: rgba(243, 139, 168, 0.25);
+    color: var(--red);
+    font-weight: bold;
 }
 
 /* clock */
 .clock {
     font-weight: bold;
-    color: var(--text);
-    padding: 0 6px;
 }
 
-/* tray + notifications */
-.tray,
-.notifications {
-    padding: 0 6px;
-}
-
+/* notification badge */
 .notifications .count {
     background-color: var(--red);
     color: var(--base);
@@ -94,16 +108,7 @@ button:active {
     font-size: 0.8em;
 }
 
-/* status modules */
-.volume,
-.brightness,
-.battery,
-.network-manager,
-.bluetooth,
-.power-profiles {
-    padding: 0 6px;
-}
-
+/* status colors */
 .battery.critical {
     color: var(--red);
 }
@@ -119,10 +124,32 @@ popover contents {
     border: 1px solid var(--surface1);
     border-radius: 12px;
     padding: 8px;
+    color: var(--text);
 }
 
 popover row:hover,
 popover row:selected {
     background-color: var(--surface0);
     border-radius: 8px;
+}
+
+/* popup sliders (volume, brightness) */
+scale trough {
+    background-color: var(--surface0);
+    border-radius: 8px;
+    min-height: 6px;
+    min-width: 6px;
+}
+
+scale highlight {
+    background-color: var(--blue);
+    border-radius: 8px;
+}
+
+scale slider {
+    background-color: var(--text);
+    border-radius: 50%;
+    min-width: 12px;
+    min-height: 12px;
+    margin: -3px;
 }

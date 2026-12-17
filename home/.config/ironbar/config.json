@@ -1,40 +1,102 @@
 {
   "$schema": "https://f.ironb.ar/schema.json",
   "icon_theme": "Adwaita",
-
+  "position": "top",
+  "height": 30,
+  "margin": {
+    "top": 4,
+    "left": 8,
+    "right": 8
+  },
   "start": [
     {
-      "type": "custom",
-      "name": "launcher",
-      "bar": [
-        { "type": "button", "label": "", "on_click": "!rofi -show drun" }
+      "type": "workspaces"
+    }
+  ],
+  "center": [
+    {
+      "type": "focused",
+      "truncate": {
+        "mode": "end",
+        "max_length": 70
+      }
+    }
+  ],
+  "end": [
+    {
+      "type": "inhibit",
+      "format_off": "idle",
+      "format_on": "hold"
+    },
+    {
+      "type": "script",
+      "name": "power-profile",
+      "cmd": "/home/khang/.config/hypr/power-profile.sh",
+      "interval": 10000,
+      "on_click_left": "!/home/khang/.config/hypr/power-profile.sh cycle"
+    },
+    {
+      "type": "network_manager",
+      "icon_size": 16,
+      "on_click_left": "!nm-connection-editor",
+      "interface_blacklist": [
+        "p2p-dev-wlan0"
       ]
     },
-    { "type": "workspaces" }
-  ],
-
-  "center": [
-    { "type": "focused" }
-  ],
-
-  "end": [
-    { "type": "tray" },
-    { "type": "network_manager" },
-    { "type": "bluetooth" },
-    { "type": "power_profiles" },
-    { "type": "volume" },
-    { "type": "brightness" },
+    {
+      "type": "bluetooth",
+      "icon_size": 16,
+      "format": {
+        "enabled": " On",
+        "disabled": " Off",
+        "connected": " {device_alias}",
+        "connected_battery": " {device_alias} {device_battery_percent}%"
+      }
+    },
+    {
+      "type": "volume"
+    },
+    {
+      "type": "script",
+      "name": "brightness",
+      "cmd": "/home/khang/.config/hypr/brightness.sh",
+      "interval": 2000,
+      "on_scroll_up": "!brightnessctl set 1%+",
+      "on_scroll_down": "!brightnessctl set 1%-"
+    },
     {
       "type": "battery",
       "show_if": "ls /sys/class/power_supply/ | grep -q '^BAT'"
     },
-    { "type": "notifications" },
-    { "type": "clock" },
+    {
+      "type": "script",
+      "name": "ime",
+      "cmd": "/home/khang/.config/hypr/ime-text.sh",
+      "interval": 2000,
+      "on_click_left": "!fcitx5-remote -t"
+    },
+    {
+      "type": "script",
+      "name": "dnd",
+      "cmd": "/home/khang/.config/hypr/dnd-status.sh",
+      "interval": 5000,
+      "on_click_left": "!makoctl mode -t do-not-disturb"
+    },
+    {
+      "type": "clock"
+    },
+    {
+      "type": "tray"
+    },
     {
       "type": "custom",
       "name": "power",
       "bar": [
-        { "type": "button", "label": "", "on_click": "!wlogout" }
+        {
+          "type": "button",
+          "label": "",
+          "on_click": "!wlogout"
+        }
       ]
     }
   ]

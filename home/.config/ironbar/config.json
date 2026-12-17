@@ -43,17 +43,20 @@
       "type": "bluetooth",
       "icon_size": 20,
       "format": {
-        "enabled": "",
-        "disabled": "",
-        "connected": "",
-        "connected_battery": ""
+        "enabled": "\uf293",
+        "disabled": "\uf293",
+        "connected": "\uf293",
+        "connected_battery": "\uf293"
       },
       "on_click_right": "foot --app-id=scratchpad -e bluetui",
       "name": "bluetooth",
       "disable_popup": true,
       "on_click_left": "/home/khang/.config/hypr/bt-toggle.sh",
       "on_mouse_enter": "ironbar bar bar show-popup bluetooth",
-      "on_mouse_exit": "ironbar bar bar hide-popup"
+      "on_mouse_exit": "ironbar bar bar hide-popup",
+      "popup": {
+        "header": "Bluetooth"
+      }
     },
     {
       "type": "inhibit",

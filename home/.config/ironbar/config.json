@@ -9,32 +9,32 @@
     { "type": "workspaces" },
     {
       "type": "network_manager",
-      "interface_blacklist": [ "p2p-dev-wlan0", "enp0s31f6" ],
+      "interface_blacklist": [ "p2p-dev-wlan0", "enp0s31f6", "lo" ],
       "icon_size": 16,
-      "on_click_left": "foot --app-id=scratchpad -e nmtui",
+      "on_click_left": "/home/khang/.config/hypr/wifi-toggle.sh",
       "on_click_right": "foot --app-id=scratchpad -e nmtui"
     },
     {
       "type": "bluetooth",
       "icon_size": 16,
       "format": {
-        "enabled": "BT On",
-        "disabled": "BT Off",
-        "connected": "BT {device_alias}",
-        "connected_battery": "BT {device_alias} {device_battery_percent}%"
+        "enabled": "󰂯 On",
+        "disabled": "󰂯 Off",
+        "connected": "󰂯 {device_alias}",
+        "connected_battery": "󰂯 {device_alias} {device_battery_percent}%"
       },
       "on_click_right": "foot --app-id=scratchpad -e bluetui"
     },
     {
       "type": "inhibit",
-      "format_off": "",
-      "format_on": " HOLD"
+      "format_off": "󰛊",
+      "format_on": "󰅶"
     },
     {
       "type": "script",
       "name": "power-profile",
       "cmd": "/home/khang/.config/hypr/power-profile.sh",
-      "interval": 10000,
+      "interval": 1000,
       "on_click_left": "/home/khang/.config/hypr/power-profile.sh cycle"
     },
     { "type": "tray" }
@@ -53,8 +53,9 @@
       "type": "script",
       "name": "dnd",
       "cmd": "/home/khang/.config/hypr/dnd-status.sh",
-      "interval": 5000,
-      "on_click_left": "makoctl mode -t do-not-disturb"
+      "interval": 1000,
+      "on_click_left": "makoctl mode -t do-not-disturb",
+      "on_click_right": "makoctl dismiss -a"
     },
     {
       "type": "battery",
@@ -66,7 +67,7 @@
       "type": "custom",
       "name": "power",
       "bar": [
-        { "type": "button", "label": "", "on_click": "!wlogout" }
+        { "type": "button", "label": "󰣇", "on_click": "!wlogout" }
       ]
     }
   ]

@@ -10,9 +10,9 @@ case "${1:-}" in
         ;;
     *)
         case "$(powerprofilesctl get 2>/dev/null)" in
-            performance) printf 'Perf\n' ;;
-            power-saver) printf 'Saver\n' ;;
-            *)           printf 'Bal\n' ;;
+            performance) printf '\uf0e7\n' ;;
+            power-saver) printf '\uf06c\n' ;;
+            *)           printf '\uf24e\n' ;;
         esac
         ;;
 esac

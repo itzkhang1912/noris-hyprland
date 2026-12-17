@@ -3,100 +3,70 @@
   "icon_theme": "Adwaita",
   "position": "top",
   "height": 30,
-  "margin": {
-    "top": 4,
-    "left": 8,
-    "right": 8
-  },
+  "margin": { "top": 4, "left": 8, "right": 8 },
+
   "start": [
+    { "type": "workspaces" },
     {
-      "type": "workspaces"
-    }
-  ],
-  "center": [
+      "type": "network_manager",
+      "interface_blacklist": [ "p2p-dev-wlan0", "enp0s31f6" ],
+      "icon_size": 16,
+      "on_click_left": "foot --app-id=scratchpad -e nmtui",
+      "on_click_right": "foot --app-id=scratchpad -e nmtui"
+    },
     {
-      "type": "focused",
-      "truncate": {
-        "mode": "end",
-        "max_length": 70
-      }
-    }
-  ],
-  "end": [
+      "type": "bluetooth",
+      "icon_size": 16,
+      "format": {
+        "enabled": "BT On",
+        "disabled": "BT Off",
+        "connected": "BT {device_alias}",
+        "connected_battery": "BT {device_alias} {device_battery_percent}%"
+      },
+      "on_click_right": "foot --app-id=scratchpad -e bluetui"
+    },
     {
       "type": "inhibit",
-      "format_off": "idle",
-      "format_on": "hold"
+      "format_off": "",
+      "format_on": " HOLD"
     },
     {
       "type": "script",
       "name": "power-profile",
       "cmd": "/home/khang/.config/hypr/power-profile.sh",
       "interval": 10000,
-      "on_click_left": "!/home/khang/.config/hypr/power-profile.sh cycle"
+      "on_click_left": "/home/khang/.config/hypr/power-profile.sh cycle"
     },
+    { "type": "tray" }
+  ],
+
+  "center": [
     {
-      "type": "network_manager",
-      "icon_size": 16,
-      "on_click_left": "!nm-connection-editor",
-      "interface_blacklist": [
-        "p2p-dev-wlan0"
-      ]
-    },
-    {
-      "type": "bluetooth",
-      "icon_size": 16,
-      "format": {
-        "enabled": " On",
-        "disabled": " Off",
-        "connected": " {device_alias}",
-        "connected_battery": " {device_alias} {device_battery_percent}%"
-      }
-    },
-    {
-      "type": "volume"
-    },
-    {
-      "type": "script",
-      "name": "brightness",
-      "cmd": "/home/khang/.config/hypr/brightness.sh",
-      "interval": 2000,
-      "on_scroll_up": "!brightnessctl set 1%+",
-      "on_scroll_down": "!brightnessctl set 1%-"
-    },
-    {
-      "type": "battery",
-      "show_if": "ls /sys/class/power_supply/ | grep -q '^BAT'"
-    },
-    {
-      "type": "script",
-      "name": "ime",
-      "cmd": "/home/khang/.config/hypr/ime-text.sh",
-      "interval": 2000,
-      "on_click_left": "!fcitx5-remote -t"
-    },
+      "type": "focused",
+      "truncate": { "mode": "end", "max_length": 70 }
+    }
+  ],
+
+  "end": [
+    { "type": "clock", "format": "%H:%M  %d/%m/%Y" },
     {
       "type": "script",
       "name": "dnd",
       "cmd": "/home/khang/.config/hypr/dnd-status.sh",
       "interval": 5000,
-      "on_click_left": "!makoctl mode -t do-not-disturb"
+      "on_click_left": "makoctl mode -t do-not-disturb"
     },
     {
-      "type": "clock"
+      "type": "battery",
+      "icon_size": 14,
+      "show_if": "ls /sys/class/power_supply/ | grep -q '^BAT'"
     },
-    {
-      "type": "tray"
-    },
+    { "type": "volume" },
     {
       "type": "custom",
       "name": "power",
       "bar": [
-        {
-          "type": "button",
-          "label": "",
-          "on_click": "!wlogout"
-        }
+        { "type": "button", "label": "", "on_click": "!wlogout" }
       ]
     }
   ]

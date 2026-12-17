@@ -133,6 +133,28 @@ popover row:selected {
     border-radius: 8px;
 }
 
+/* tooltips (e.g. network hover) */
+tooltip {
+    background-color: var(--mantle);
+    color: var(--text);
+    border: 1px solid var(--surface1);
+    border-radius: 10px;
+    padding: 6px 8px;
+}
+
+tooltip label {
+    color: var(--text);
+}
+
+/* tray icons: even spacing */
+.tray {
+    padding: 0 4px;
+}
+
+.tray image {
+    margin: 0 1px;
+}
+
 /* popup sliders (volume, brightness) */
 scale trough {
     background-color: var(--surface0);

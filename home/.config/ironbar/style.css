@@ -202,3 +202,8 @@ scale slider {
 .bluetooth.connected { color: @green; }
 .bluetooth.disabled  { color: @red; }
 .network_manager .icon { color: @blue; }
+
+/* bluetooth glyph a little bigger */
+.bluetooth {
+    font-size: 15px;
+}

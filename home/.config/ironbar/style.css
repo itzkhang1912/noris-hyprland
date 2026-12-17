@@ -62,9 +62,12 @@ button {
     margin: 0;
 }
 
-button:hover,
 button:active {
     background-color: @pill-hover;
+}
+
+button:focus {
+    background-color: transparent;
 }
 
 /* workspaces */
@@ -208,13 +211,12 @@ scale slider {
     font-size: 15px;
 }
 
-/* bluetooth: bigger glyph, no stuck hover fill */
+/* bluetooth: bigger glyph, click-only feedback */
 .bluetooth {
-    font-size: 17px;
+    font-size: 19px;
 }
 
 .bluetooth:hover,
-.bluetooth:active,
 .bluetooth:focus {
     background-color: transparent;
 }

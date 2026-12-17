@@ -207,3 +207,13 @@ scale slider {
 .bluetooth {
     font-size: 15px;
 }
+
+/* bluetooth: bigger glyph, no stuck hover fill */
+.bluetooth {
+    font-size: 17px;
+}
+
+.bluetooth button:hover,
+.bluetooth button:active {
+    background-color: transparent;
+}

@@ -213,7 +213,8 @@ scale slider {
     font-size: 17px;
 }
 
-.bluetooth button:hover,
-.bluetooth button:active {
+.bluetooth:hover,
+.bluetooth:active,
+.bluetooth:focus {
     background-color: transparent;
 }

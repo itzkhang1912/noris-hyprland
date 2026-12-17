@@ -5,6 +5,7 @@ configuration {
     icon-theme: "Adwaita";
     terminal: "foot";
     drun-display-format: "{name}";
+    display-drun: "Application";
 }
 
 @theme "catppuccin"

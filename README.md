@@ -17,6 +17,7 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   │   ├── mako/          # notifications
 │   │   ├── wlogout/       # power menu
 │   │   ├── gtklock/       # alternative locker (CSS + custom layout)
+│   │   ├── greetd/        # ReGreet login theme (Catppuccin, script clock)
 │   │   ├── sddm/themes/own-greeter/  # login theme (Qt6 QML)
 │   │   ├── gtk-3.0/ gtk-4.0/
 │   │   ├── fastfetch/
@@ -64,6 +65,8 @@ The installer still understands other distro names if you add
 - Install the fonts if your distro doesn't have them: JetBrains Mono Nerd Font
   and Dancing Script.
 - Install the SDDM theme (see the comment at the bottom of `install.sh`).
+- If you use greetd + ReGreet, run `~/.config/greetd/install.sh` to copy the
+  themed config into `/etc/greetd` (it backs up the old one first).
 - Optional: `system/logind-lid.conf` if you don't want the laptop to suspend
   when the lid closes.
 - If you remove Plasma: `qt6ct` is installed by the base package list and

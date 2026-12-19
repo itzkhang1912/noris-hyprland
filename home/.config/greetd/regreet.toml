@@ -1,0 +1,48 @@
+# ReGreet config - staged copy
+# Install with: sudo install -Dm644 ~/.config/greetd/regreet.toml /etc/greetd/regreet.toml
+
+# ReGreet 0.5.0 cannot show the session selector at the same time as the
+# password prompt: as soon as greetd asks for the password, ReGreet hides
+# both the user box and the session bar.
+#
+# false -> session bar stays on the first screen (user row is hidden by CSS)
+# true  -> go straight to the password prompt using the cached user/session
+skip_selection = true
+
+[background]
+# Copy the wallpaper there first:
+#   sudo install -Dm644 ~/.config/greetd/background.jpg /etc/greetd/background.jpg
+path = "/etc/greetd/background.jpg"
+fit = "Cover"
+
+[GTK]
+application_prefer_dark_theme = true
+cursor_theme_name = "Adwaita"
+cursor_blink = true
+font_name = "JetBrainsMono Nerd Font 13"
+icon_theme_name = "Adwaita"
+# Matches ~/.config/gtk-3.0/settings.ini
+theme_name = "Orchis-Dark"
+
+[commands]
+reboot = ["systemctl", "reboot"]
+poweroff = ["systemctl", "poweroff"]
+x11_prefix = ["startx", "/usr/bin/env"]
+
+[appearance]
+greeting_msg = "Welcome back!"
+
+[widget.clock]
+# Big script clock, same font as hyprlock / the SDDM greeter
+format = "%H:%M"
+resolution = "1s"
+# Without this the greeter runs in UTC
+timezone = "Asia/Ho_Chi_Minh"
+label_width = 220
+locale = "en_US"
+
+[widget.power]
+label = "\u23fb"
+
+[widget.session]
+label = "Session"

@@ -1,0 +1,388 @@
+/* ReGreet theme - Catppuccin Mocha, matching the dotfiles
+ * (hyprlock, SDDM own-greeter, wlogout, mako, rofi)
+ *
+ * Install with:
+ *   sudo install -Dm644 ~/.config/greetd/regreet.css /etc/greetd/regreet.css
+ * The power icons are read from /etc/greetd/icons/*.svg
+ *
+ * Layout of the ReGreet 0.5.0 window:
+ *   overlay
+ *   ├─ picture         (wallpaper)
+ *   ├─ frame.background (login card)
+ *   ├─ frame.background (clock pill)
+ *   └─ box             (infobar + power buttons)
+ */
+
+@define-color ctp_crust    #11111b;
+@define-color ctp_mantle   #181825;
+@define-color ctp_base     #1e1e2e;
+@define-color ctp_surface0 #313244;
+@define-color ctp_surface1 #45475a;
+@define-color ctp_overlay0 #6c7086;
+@define-color ctp_subtext0 #a6adc8;
+@define-color ctp_text     #cdd6f4;
+@define-color ctp_blue     #89b4fa;
+@define-color ctp_lavender #b4befe;
+@define-color ctp_mauve    #cba6f7;
+@define-color ctp_red      #f38ba8;
+@define-color ctp_green    #a6e3a1;
+@define-color ctp_yellow   #f9e2af;
+@define-color ctp_teal     #94e2d5;
+
+/* ------------------------------------------------------------------ */
+/* Window + wallpaper                                                 */
+/* ------------------------------------------------------------------ */
+
+window {
+    background-color: @ctp_crust;
+}
+
+picture {
+    opacity: 0.92;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cards                                                              */
+/* ------------------------------------------------------------------ */
+
+frame.background {
+    background-image: linear-gradient(145deg,
+        alpha(@ctp_mantle, 0.94),
+        alpha(@ctp_base, 0.88));
+    border: 1px solid alpha(@ctp_blue, 0.26);
+    border-radius: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.58),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Main login card */
+overlay > frame.background:nth-child(2) {
+    padding: 16px;
+}
+
+/* Clock pill hanging from the top edge */
+overlay > frame.background:nth-child(3) {
+    background-image: linear-gradient(180deg,
+        alpha(@ctp_base, 0.94),
+        alpha(@ctp_mantle, 0.62));
+    border-bottom: 1px solid alpha(@ctp_blue, 0.32);
+    border-radius: 0 0 24px 24px;
+    padding: 6px 34px 12px 34px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+/* ------------------------------------------------------------------ */
+/* Typography                                                         */
+/* ------------------------------------------------------------------ */
+
+label {
+    color: @ctp_text;
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 13px;
+}
+
+frame.background label {
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+}
+
+/* Clock - script font, same signature as hyprlock / the SDDM greeter */
+overlay > frame.background:nth-child(3) label {
+    color: @ctp_text;
+    font-family: "Dancing Script", cursive;
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.50);
+}
+
+/* Greeting / status message */
+grid > label:first-child {
+    color: @ctp_text;
+    font-family: "Dancing Script", cursive;
+    font-size: 30px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Field captions ("User:", "Session:", "Password:", ...) */
+grid > label {
+    color: @ctp_subtext0;
+    font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Password / text entries                                            */
+/* ------------------------------------------------------------------ */
+
+entry {
+    min-height: 42px;
+    padding: 2px 18px;
+    border-radius: 50px;
+    background-color: alpha(@ctp_surface0, 0.55);
+    border: 1px solid alpha(@ctp_blue, 0.22);
+    color: @ctp_text;
+    caret-color: @ctp_blue;
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 13px;
+}
+
+entry:hover {
+    border-color: alpha(@ctp_blue, 0.40);
+}
+
+entry:focus,
+entry:focus-within {
+    border-color: @ctp_blue;
+    background-color: alpha(@ctp_surface0, 0.75);
+    box-shadow: 0 0 0 1px alpha(@ctp_blue, 0.65),
+                0 0 20px alpha(@ctp_blue, 0.22);
+}
+
+entry placeholder {
+    color: @ctp_overlay0;
+}
+
+entry > text > selection {
+    background-color: alpha(@ctp_blue, 0.35);
+    color: @ctp_text;
+}
+
+/* Peek icon inside the password entry */
+entry image {
+    color: @ctp_overlay0;
+}
+
+entry image:hover {
+    color: @ctp_blue;
+}
+
+/* ------------------------------------------------------------------ */
+/* Session selector - pill bar                                        */
+/* ------------------------------------------------------------------ */
+
+combobox {
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+}
+
+combobox button {
+    min-height: 34px;
+    padding: 2px 16px;
+    border-radius: 50px;
+    background-color: alpha(@ctp_mantle, 0.88);
+    border: 1px solid alpha(@ctp_blue, 0.18);
+    color: @ctp_text;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+combobox button:hover {
+    background-color: alpha(@ctp_blue, 0.14);
+    border-color: alpha(@ctp_blue, 0.38);
+}
+
+combobox button:checked,
+combobox button.active {
+    background-color: alpha(@ctp_blue, 0.22);
+    border-color: alpha(@ctp_blue, 0.48);
+    color: @ctp_blue;
+    font-weight: 600;
+}
+
+combobox button arrow {
+    color: @ctp_blue;
+    min-width: 12px;
+    min-height: 12px;
+}
+
+/* Dropdown: every session is its own pill */
+combobox popover,
+popover.background,
+popover.menu {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+combobox popover contents,
+popover contents {
+    background-color: alpha(@ctp_mantle, 0.98);
+    border: 1px solid alpha(@ctp_blue, 0.20);
+    border-radius: 18px;
+    padding: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+combobox popover listview,
+popover listview {
+    background: none;
+}
+
+combobox popover listview > row,
+popover listview > row {
+    min-height: 30px;
+    border-radius: 50px;
+    padding: 2px 14px;
+    margin: 2px 0;
+    color: @ctp_text;
+    font-size: 12px;
+}
+
+combobox popover listview > row:hover,
+popover listview > row:hover {
+    background-color: alpha(@ctp_blue, 0.14);
+}
+
+combobox popover listview > row:selected,
+popover listview > row:selected {
+    background-color: alpha(@ctp_blue, 0.22);
+    color: @ctp_blue;
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                            */
+/* ------------------------------------------------------------------ */
+
+/* Login / Cancel row */
+grid > box > button {
+    min-height: 40px;
+    padding: 0 26px;
+    border-radius: 50px;
+    background-color: alpha(@ctp_surface0, 0.60);
+    border: 1px solid alpha(@ctp_text, 0.12);
+    color: @ctp_text;
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+grid > box > button:hover {
+    background-color: alpha(@ctp_surface1, 0.75);
+    border-color: alpha(@ctp_text, 0.22);
+}
+
+button.suggested-action {
+    min-height: 40px;
+    padding: 0 28px;
+    border-radius: 50px;
+    background-image: linear-gradient(135deg, @ctp_blue, @ctp_lavender);
+    border: 1px solid alpha(@ctp_blue, 0.45);
+    color: @ctp_crust;
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+button.suggested-action:hover {
+    background-image: linear-gradient(135deg, @ctp_lavender, @ctp_mauve);
+    box-shadow: 0 0 20px alpha(@ctp_blue, 0.40);
+}
+
+button.suggested-action:active {
+    background-image: linear-gradient(135deg, @ctp_mauve, @ctp_blue);
+}
+
+/* Small icon toggles next to the entries (manual user/session entry) */
+grid > button.toggle {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 50px;
+    background-color: alpha(@ctp_mantle, 0.88);
+    border: 1px solid alpha(@ctp_blue, 0.18);
+    color: @ctp_subtext0;
+}
+
+grid > button.toggle:hover {
+    background-color: alpha(@ctp_blue, 0.14);
+    color: @ctp_blue;
+}
+
+grid > button.toggle:checked {
+    background-color: alpha(@ctp_blue, 0.22);
+    border-color: alpha(@ctp_blue, 0.48);
+    color: @ctp_blue;
+}
+
+/* ------------------------------------------------------------------ */
+/* Power buttons - circular icons below the card                      */
+/* ------------------------------------------------------------------ */
+
+button.destructive-action {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 50px;
+    background-color: alpha(@ctp_surface0, 0.50);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 22px 22px;
+    color: transparent;
+    box-shadow: none;
+    font-size: 0;
+}
+
+button.destructive-action label {
+    opacity: 0;
+    font-size: 0;
+}
+
+/* Reboot is the first button, power off the last one */
+button.destructive-action:first-child {
+    background-image: url("/etc/greetd/icons/reboot.svg");
+    border: 1px solid alpha(@ctp_yellow, 0.32);
+}
+
+button.destructive-action:first-child:hover {
+    background-color: alpha(@ctp_yellow, 0.18);
+    border-color: alpha(@ctp_yellow, 0.60);
+    box-shadow: 0 0 18px alpha(@ctp_yellow, 0.25);
+}
+
+button.destructive-action:last-child {
+    background-image: url("/etc/greetd/icons/poweroff.svg");
+    border: 1px solid alpha(@ctp_red, 0.32);
+}
+
+button.destructive-action:last-child:hover {
+    background-color: alpha(@ctp_red, 0.18);
+    border-color: alpha(@ctp_red, 0.60);
+    box-shadow: 0 0 18px alpha(@ctp_red, 0.25);
+}
+
+/* ------------------------------------------------------------------ */
+/* Notifications                                                      */
+/* ------------------------------------------------------------------ */
+
+infobar {
+    background: none;
+}
+
+infobar > revealer > box,
+infobar.info > revealer > box,
+infobar.warning > revealer > box,
+infobar.error > revealer > box {
+    background-color: alpha(@ctp_blue, 0.12);
+    border: 1px solid alpha(@ctp_blue, 0.24);
+    border-radius: 50px;
+    padding: 0 16px;
+}
+
+infobar label {
+    color: @ctp_blue;
+    font-size: 12px;
+}
+
+infobar.error > revealer > box {
+    background-color: alpha(@ctp_red, 0.12);
+    border-color: alpha(@ctp_red, 0.32);
+}
+
+infobar.error label {
+    color: @ctp_red;
+}
+
+separator {
+    background-color: transparent;
+}

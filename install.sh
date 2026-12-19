@@ -386,7 +386,7 @@ patch_vars() {
 patch_vars
 
 if ((!DRY)); then
-    find "$HOME/.config/hypr" "$HOME/.config/gtklock" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
+    find "$HOME/.config/hypr" "$HOME/.config/gtklock" "$HOME/.config/greetd" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 
     if [[ -f "$HOME/wallpaper.jpg" && ! -f "$HOME/wallpaper-lock.jpg" ]]; then
         cp "$HOME/wallpaper.jpg" "$HOME/wallpaper-lock.jpg"
@@ -402,6 +402,20 @@ if ((!DRY)); then
         cp "$HOME/wallpaper.jpg" "$HOME/.config/sddm/themes/own-greeter/background.jpg"
         log "created  .config/sddm/themes/own-greeter/background.jpg"
     fi
+
+    if [[ -x "$HOME/.config/greetd/install.sh" && -d /etc/greetd ]]; then
+        if ((DEFAULTS)); then
+            log "greeter  run ~/.config/greetd/install.sh to apply the ReGreet theme"
+        else
+            greet_ans=""
+            read -rp 'Apply the ReGreet theme to /etc/greetd now (needs sudo)? [y/N] ' greet_ans || greet_ans=""
+            if [[ "$greet_ans" =~ ^[Yy] ]]; then
+                "$HOME/.config/greetd/install.sh"
+            else
+                log "greeter  skipped - run ~/.config/greetd/install.sh later"
+            fi
+        fi
+    fi
 fi
 
 if ((!DRY)); then
@@ -410,6 +424,7 @@ if ((!DRY)); then
 Done.
 
   wallpaper   put one at ~/wallpaper.jpg
+  greeter     ~/.config/greetd/install.sh applies the ReGreet theme to /etc/greetd
   SDDM theme  sudo cp -r ~/.config/sddm/themes/own-greeter /usr/share/sddm/themes/
               sudo mkdir -p /etc/sddm.conf.d
               then set Current=own-greeter in /etc/sddm.conf.d/

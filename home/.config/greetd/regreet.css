@@ -1,17 +1,23 @@
-/* ReGreet theme - Catppuccin Mocha, matching the dotfiles
+/* ReGreet theme - "Mocha Night", Catppuccin Mocha matching the dotfiles
  * (hyprlock, SDDM own-greeter, wlogout, mako, rofi)
  *
  * Install with:
  *   sudo install -Dm644 ~/.config/greetd/regreet.css /etc/greetd/regreet.css
  * The power icons are read from /etc/greetd/icons/*.svg
  *
- * Layout of the ReGreet 0.5.0 window:
+ * ReGreet 0.5.0 window layout:
  *   overlay
- *   ├─ picture         (wallpaper)
+ *   ├─ picture          (wallpaper)
  *   ├─ frame.background (login card)
  *   ├─ frame.background (clock pill)
- *   └─ box             (infobar + power buttons)
+ *   └─ box
+ *      ├─ frame         (infobar)
+ *      └─ box           (reboot / power off dock)
  */
+
+/* ------------------------------------------------------------------ */
+/* Palette                                                            */
+/* ------------------------------------------------------------------ */
 
 @define-color ctp_crust    #11111b;
 @define-color ctp_mantle   #181825;
@@ -29,16 +35,27 @@
 @define-color ctp_yellow   #f9e2af;
 @define-color ctp_teal     #94e2d5;
 
+/* blue-tinted darks so the greeter blends with the wallpaper */
+@define-color night0 #07080d;
+@define-color night1 #0d1019;
+@define-color night2 #151a2a;
+@define-color night3 #1d2438;
+
 /* ------------------------------------------------------------------ */
 /* Window + wallpaper                                                 */
 /* ------------------------------------------------------------------ */
 
 window {
-    background-color: @ctp_crust;
+    background-image: radial-gradient(circle at 50% 0%,
+        @night2 0%,
+        @night1 45%,
+        @night0 100%);
+    background-color: @night0;
 }
 
 picture {
-    opacity: 0.92;
+    opacity: 0.55;
+    filter: blur(8px) saturate(1.15) brightness(0.85);
 }
 
 /* ------------------------------------------------------------------ */
@@ -46,29 +63,38 @@ picture {
 /* ------------------------------------------------------------------ */
 
 frame.background {
-    background-image: linear-gradient(145deg,
-        alpha(@ctp_mantle, 0.94),
-        alpha(@ctp_base, 0.88));
-    border: 1px solid alpha(@ctp_blue, 0.26);
-    border-radius: 28px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.58),
-                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background-image:
+        radial-gradient(circle at 100% 0%,
+            alpha(@ctp_blue, 0.14) 0%,
+            alpha(@ctp_blue, 0.00) 55%),
+        linear-gradient(160deg,
+            alpha(@night3, 0.92),
+            alpha(@night1, 0.90));
+    border: 1px solid alpha(@ctp_blue, 0.32);
+    border-radius: 30px;
+    box-shadow:
+        0 0 0 1px alpha(@ctp_blue, 0.06),
+        0 30px 80px rgba(0, 0, 0, 0.65),
+        0 0 70px alpha(@ctp_blue, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 /* Main login card */
 overlay > frame.background:nth-child(2) {
-    padding: 16px;
+    padding: 22px;
 }
 
-/* Clock pill hanging from the top edge */
+/* Clock banner hanging from the top edge */
 overlay > frame.background:nth-child(3) {
     background-image: linear-gradient(180deg,
-        alpha(@ctp_base, 0.94),
-        alpha(@ctp_mantle, 0.62));
-    border-bottom: 1px solid alpha(@ctp_blue, 0.32);
-    border-radius: 0 0 24px 24px;
-    padding: 6px 34px 12px 34px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+        alpha(@night2, 0.96),
+        alpha(@night1, 0.55));
+    border-bottom: 1px solid alpha(@ctp_blue, 0.38);
+    border-radius: 0 0 26px 26px;
+    padding: 8px 40px 14px 40px;
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.45),
+        0 0 50px alpha(@ctp_blue, 0.10);
 }
 
 /* ------------------------------------------------------------------ */
@@ -85,30 +111,38 @@ frame.background label {
     font-family: "JetBrainsMono Nerd Font", sans-serif;
 }
 
-/* Clock - script font, same signature as hyprlock / the SDDM greeter */
+/* Clock - script font, the signature of hyprlock / the SDDM greeter */
 overlay > frame.background:nth-child(3) label {
     color: @ctp_text;
     font-family: "Dancing Script", cursive;
-    font-size: 52px;
+    font-size: 54px;
     font-weight: 700;
     letter-spacing: 1px;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.50);
+    text-shadow:
+        0 0 26px alpha(@ctp_blue, 0.40),
+        0 2px 10px rgba(0, 0, 0, 0.55);
 }
 
 /* Greeting / status message */
 grid > label:first-child {
-    color: @ctp_text;
+    color: @ctp_lavender;
     font-family: "Dancing Script", cursive;
-    font-size: 30px;
+    font-size: 34px;
     font-weight: 600;
-    margin-bottom: 2px;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    margin-bottom: 4px;
+    text-transform: none;
+    text-shadow:
+        0 0 18px alpha(@ctp_blue, 0.30),
+        0 2px 8px rgba(0, 0, 0, 0.40);
 }
 
 /* Field captions ("User:", "Session:", "Password:", ...) */
 grid > label {
     color: @ctp_subtext0;
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
 }
 
 /* ------------------------------------------------------------------ */
@@ -116,34 +150,41 @@ grid > label {
 /* ------------------------------------------------------------------ */
 
 entry {
-    min-height: 42px;
-    padding: 2px 18px;
+    min-height: 46px;
+    padding: 0 20px;
     border-radius: 50px;
-    background-color: alpha(@ctp_surface0, 0.55);
-    border: 1px solid alpha(@ctp_blue, 0.22);
+    background-image: linear-gradient(180deg,
+        alpha(@night3, 0.75),
+        alpha(@night1, 0.75));
+    border: 1px solid alpha(@ctp_blue, 0.24);
     color: @ctp_text;
     caret-color: @ctp_blue;
     font-family: "JetBrainsMono Nerd Font", sans-serif;
     font-size: 13px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: all 160ms ease;
 }
 
 entry:hover {
-    border-color: alpha(@ctp_blue, 0.40);
+    border-color: alpha(@ctp_blue, 0.42);
 }
 
 entry:focus,
 entry:focus-within {
     border-color: @ctp_blue;
-    background-color: alpha(@ctp_surface0, 0.75);
-    box-shadow: 0 0 0 1px alpha(@ctp_blue, 0.65),
-                0 0 20px alpha(@ctp_blue, 0.22);
+    box-shadow:
+        0 0 0 1px alpha(@ctp_blue, 0.65),
+        0 0 26px alpha(@ctp_blue, 0.28),
+        inset 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
-entry placeholder {
+entry placeholder,
+entry > text > placeholder {
     color: @ctp_overlay0;
 }
 
-entry > text > selection {
+entry > text > selection,
+entry selection {
     background-color: alpha(@ctp_blue, 0.35);
     color: @ctp_text;
 }
@@ -151,6 +192,7 @@ entry > text > selection {
 /* Peek icon inside the password entry */
 entry image {
     color: @ctp_overlay0;
+    transition: color 160ms ease;
 }
 
 entry image:hover {
@@ -167,24 +209,31 @@ combobox {
 
 combobox button {
     min-height: 34px;
-    padding: 2px 16px;
+    padding: 2px 18px;
     border-radius: 50px;
-    background-color: alpha(@ctp_mantle, 0.88);
-    border: 1px solid alpha(@ctp_blue, 0.18);
+    background-image: linear-gradient(180deg,
+        alpha(@night3, 0.80),
+        alpha(@night1, 0.80));
+    border: 1px solid alpha(@ctp_blue, 0.20);
     color: @ctp_text;
     font-size: 12px;
     font-weight: 500;
+    transition: all 160ms ease;
 }
 
 combobox button:hover {
-    background-color: alpha(@ctp_blue, 0.14);
-    border-color: alpha(@ctp_blue, 0.38);
+    background-image: linear-gradient(180deg,
+        alpha(@ctp_blue, 0.18),
+        alpha(@ctp_blue, 0.08));
+    border-color: alpha(@ctp_blue, 0.42);
 }
 
 combobox button:checked,
 combobox button.active {
-    background-color: alpha(@ctp_blue, 0.22);
-    border-color: alpha(@ctp_blue, 0.48);
+    background-image: linear-gradient(180deg,
+        alpha(@ctp_blue, 0.26),
+        alpha(@ctp_blue, 0.14));
+    border-color: alpha(@ctp_blue, 0.55);
     color: @ctp_blue;
     font-weight: 600;
 }
@@ -195,7 +244,7 @@ combobox button arrow {
     min-height: 12px;
 }
 
-/* Dropdown: every session is its own pill */
+/* Dropdown */
 combobox popover,
 popover.background,
 popover.menu {
@@ -206,11 +255,11 @@ popover.menu {
 
 combobox popover contents,
 popover contents {
-    background-color: alpha(@ctp_mantle, 0.98);
-    border: 1px solid alpha(@ctp_blue, 0.20);
-    border-radius: 18px;
+    background-color: alpha(@night1, 0.98);
+    border: 1px solid alpha(@ctp_blue, 0.22);
+    border-radius: 20px;
     padding: 6px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.50);
 }
 
 combobox popover listview,
@@ -235,7 +284,7 @@ popover listview > row:hover {
 
 combobox popover listview > row:selected,
 popover listview > row:selected {
-    background-color: alpha(@ctp_blue, 0.22);
+    background-color: alpha(@ctp_blue, 0.24);
     color: @ctp_blue;
     font-weight: 600;
 }
@@ -246,81 +295,110 @@ popover listview > row:selected {
 
 /* Login / Cancel row */
 grid > box > button {
-    min-height: 40px;
-    padding: 0 26px;
+    min-height: 42px;
+    padding: 0 28px;
     border-radius: 50px;
-    background-color: alpha(@ctp_surface0, 0.60);
+    background-color: alpha(@ctp_surface0, 0.45);
     border: 1px solid alpha(@ctp_text, 0.12);
     color: @ctp_text;
     font-family: "JetBrainsMono Nerd Font", sans-serif;
     font-size: 13px;
     font-weight: 500;
+    transition: all 160ms ease;
 }
 
 grid > box > button:hover {
-    background-color: alpha(@ctp_surface1, 0.75);
-    border-color: alpha(@ctp_text, 0.22);
+    background-color: alpha(@ctp_surface1, 0.65);
+    border-color: alpha(@ctp_text, 0.24);
 }
 
 button.suggested-action {
-    min-height: 40px;
-    padding: 0 28px;
+    min-height: 42px;
+    padding: 0 30px;
     border-radius: 50px;
-    background-image: linear-gradient(135deg, @ctp_blue, @ctp_lavender);
-    border: 1px solid alpha(@ctp_blue, 0.45);
+    background-image: linear-gradient(135deg, @ctp_blue, @ctp_mauve);
+    border: 1px solid alpha(@ctp_lavender, 0.55);
     color: @ctp_crust;
     font-family: "JetBrainsMono Nerd Font", sans-serif;
     font-size: 13px;
     font-weight: 700;
+    box-shadow: 0 6px 20px alpha(@ctp_blue, 0.25);
+    transition: all 160ms ease;
 }
 
 button.suggested-action:hover {
     background-image: linear-gradient(135deg, @ctp_lavender, @ctp_mauve);
-    box-shadow: 0 0 20px alpha(@ctp_blue, 0.40);
+    box-shadow:
+        0 8px 26px alpha(@ctp_blue, 0.35),
+        0 0 22px alpha(@ctp_mauve, 0.25);
 }
 
 button.suggested-action:active {
     background-image: linear-gradient(135deg, @ctp_mauve, @ctp_blue);
 }
 
+button.suggested-action:disabled {
+    background-image: linear-gradient(135deg,
+        alpha(@ctp_surface1, 0.75),
+        alpha(@ctp_surface0, 0.75));
+    border-color: alpha(@ctp_text, 0.10);
+    color: @ctp_subtext0;
+    box-shadow: none;
+    opacity: 0.8;
+}
+
 /* Small icon toggles next to the entries (manual user/session entry) */
 grid > button.toggle {
-    min-width: 34px;
-    min-height: 34px;
+    min-width: 36px;
+    min-height: 36px;
     padding: 0;
     border-radius: 50px;
-    background-color: alpha(@ctp_mantle, 0.88);
-    border: 1px solid alpha(@ctp_blue, 0.18);
+    background-color: alpha(@night2, 0.85);
+    border: 1px solid alpha(@ctp_blue, 0.20);
     color: @ctp_subtext0;
+    transition: all 160ms ease;
 }
 
 grid > button.toggle:hover {
-    background-color: alpha(@ctp_blue, 0.14);
+    background-color: alpha(@ctp_blue, 0.16);
+    border-color: alpha(@ctp_blue, 0.42);
     color: @ctp_blue;
 }
 
 grid > button.toggle:checked {
-    background-color: alpha(@ctp_blue, 0.22);
-    border-color: alpha(@ctp_blue, 0.48);
+    background-color: alpha(@ctp_blue, 0.24);
+    border-color: alpha(@ctp_blue, 0.55);
     color: @ctp_blue;
 }
 
 /* ------------------------------------------------------------------ */
-/* Power buttons - circular icons below the card                      */
+/* Power dock - circular icons in a floating pill                     */
 /* ------------------------------------------------------------------ */
 
+overlay > box > box {
+    background-color: alpha(@night1, 0.72);
+    border: 1px solid alpha(@ctp_blue, 0.22);
+    border-radius: 50px;
+    padding: 8px 12px;
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.40),
+        0 0 30px alpha(@ctp_blue, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
 button.destructive-action {
-    min-width: 48px;
-    min-height: 48px;
+    min-width: 50px;
+    min-height: 50px;
     padding: 0;
     border-radius: 50px;
-    background-color: alpha(@ctp_surface0, 0.50);
+    background-color: alpha(@night3, 0.55);
     background-repeat: no-repeat;
     background-position: center;
-    background-size: 22px 22px;
+    background-size: 24px 24px;
     color: transparent;
     box-shadow: none;
     font-size: 0;
+    transition: all 160ms ease;
 }
 
 button.destructive-action label {
@@ -335,9 +413,11 @@ button.destructive-action:first-child {
 }
 
 button.destructive-action:first-child:hover {
-    background-color: alpha(@ctp_yellow, 0.18);
-    border-color: alpha(@ctp_yellow, 0.60);
-    box-shadow: 0 0 18px alpha(@ctp_yellow, 0.25);
+    background-color: alpha(@ctp_yellow, 0.20);
+    border-color: alpha(@ctp_yellow, 0.65);
+    box-shadow:
+        0 0 0 3px alpha(@ctp_yellow, 0.10),
+        0 0 22px alpha(@ctp_yellow, 0.30);
 }
 
 button.destructive-action:last-child {
@@ -346,9 +426,11 @@ button.destructive-action:last-child {
 }
 
 button.destructive-action:last-child:hover {
-    background-color: alpha(@ctp_red, 0.18);
-    border-color: alpha(@ctp_red, 0.60);
-    box-shadow: 0 0 18px alpha(@ctp_red, 0.25);
+    background-color: alpha(@ctp_red, 0.20);
+    border-color: alpha(@ctp_red, 0.65);
+    box-shadow:
+        0 0 0 3px alpha(@ctp_red, 0.10),
+        0 0 22px alpha(@ctp_red, 0.30);
 }
 
 /* ------------------------------------------------------------------ */
@@ -363,10 +445,10 @@ infobar > revealer > box,
 infobar.info > revealer > box,
 infobar.warning > revealer > box,
 infobar.error > revealer > box {
-    background-color: alpha(@ctp_blue, 0.12);
+    background-color: alpha(@ctp_blue, 0.10);
     border: 1px solid alpha(@ctp_blue, 0.24);
     border-radius: 50px;
-    padding: 0 16px;
+    padding: 0 18px;
 }
 
 infobar label {
@@ -374,8 +456,17 @@ infobar label {
     font-size: 12px;
 }
 
+infobar.warning > revealer > box {
+    background-color: alpha(@ctp_yellow, 0.10);
+    border-color: alpha(@ctp_yellow, 0.28);
+}
+
+infobar.warning label {
+    color: @ctp_yellow;
+}
+
 infobar.error > revealer > box {
-    background-color: alpha(@ctp_red, 0.12);
+    background-color: alpha(@ctp_red, 0.10);
     border-color: alpha(@ctp_red, 0.32);
 }
 

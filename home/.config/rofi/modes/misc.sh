@@ -74,7 +74,31 @@ system_info() {
         "  Swap        $swap" \
         "  Disk /      $disk" \
         "  Battery     $bat" \
-        "  Hyprland    $hypr"
+        "  Hyprland    $hypr" \
+        "  Exit"
+}
+
+volume_menu() {
+    local out vol mute mic
+    out=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
+    vol=$(printf '%s' "$out" | awk '{printf "%d%%", $2 * 100}')
+    mute=""
+    printf '%s' "$out" | grep -q MUTED && mute=" (muted)"
+    mic=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q MUTED && echo muted || echo unmuted)
+    printf '%b\n' \
+        "  Volume  $vol$mute\0nonselectable\x1ftrue" \
+        "  Volume +5%" \
+        "  Volume -5%" \
+        "  Toggle mute" \
+        "  Mic mute (now $mic)" \
+        "  Open pavucontrol" \
+        "  Exit"
+}
+
+task_menu() {
+    ps -u "$USER" -o pid=,rss=,comm= --sort=-rss | head -12 \
+        | awk '{printf "  %6s  %5.1fM  %s\n", $1, $2/1024, $3}'
+    printf '%s\n' "  Exit"
 }
 
 if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
@@ -100,11 +124,33 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
         *"System info")
             system_info
             ;;
-        *"Volume mixer")
+        *"Volume +5%")
+            wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+            volume_menu
+            ;;
+        *"Volume -5%")
+            wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+            volume_menu
+            ;;
+        *"Toggle mute")
+            wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+            volume_menu
+            ;;
+        *"Mic mute"*)
+            wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+            volume_menu
+            ;;
+        *"Open pavucontrol")
             exec pavucontrol
             ;;
+        *"Volume mixer")
+            volume_menu
+            ;;
         *"Task manager")
-            exec resources
+            task_menu
+            ;;
+        *"Exit")
+            exit 0
             ;;
         *"Window switcher")
             hyprctl clients -j | python3 -c '
@@ -115,16 +161,17 @@ for i, c in enumerate(wins, 1):
     if len(title) > 64:
         title = title[:63] + "…"
     print("  %2d  %-14s %s\0info\x1f%s" % (i, c.get("class", "?"), title, c.get("address", "")))
+print("  Exit")
 '
             ;;
         *"File finder")
-            reopen filebrowser
+            exec "$HOME/.config/rofi/file-finder.sh"
             ;;
         *"Color picker")
             if command -v hyprpicker >/dev/null 2>&1; then
                 exec hyprpicker -a
             fi
-            point=$(slurp -p) || exit 0
+            point=$(slurp -p -b '#00000099') || exit 0
             x=${point%%,*}; y=${point##*,}
             grim -g "${x},${y} 1x1" /tmp/misc-pixel.png || exit 1
             hex=$(magick /tmp/misc-pixel.png -format '%[hex:p{0,0}]' info:)
@@ -162,7 +209,7 @@ for i, c in enumerate(wins, 1):
             save_shot
             ;;
         *"Reload Hyprland")
-            hyprctl reload && notify "Hyprland" "Config reloaded"
+            hyprctl reload >/dev/null 2>&1 && notify "Hyprland" "Config reloaded"
             ;;
     esac
     exit 0

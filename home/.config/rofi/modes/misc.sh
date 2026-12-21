@@ -85,6 +85,8 @@ volume_menu() {
     mute=""
     printf '%s' "$out" | grep -q MUTED && mute=" (muted)"
     mic=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q MUTED && echo muted || echo unmuted)
+    # Keep the cursor on the row you just clicked after the list reprints.
+    printf '\0%s\x1f%s\n' keep-selection true
     printf '%b\n' \
         "  Volume  $vol$mute\0nonselectable\x1ftrue" \
         "  Volume +5%" \

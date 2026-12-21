@@ -81,6 +81,16 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
     sel=$1
 
     case "$sel" in
+        *"Switch layout")
+            cache="${XDG_CACHE_HOME:-$HOME/.cache}/rofi-layout"
+            if [ "$(cat "$cache" 2>/dev/null || echo side)" = side ]; then
+                echo top > "$cache"
+            else
+                echo side > "$cache"
+            fi
+            # Reopen in the new layout, same mode.
+            ( sleep 0.25; setsid "$launcher" misc >/dev/null 2>&1 & )
+            ;;
         *"System info")
             system_info
             ;;
@@ -145,6 +155,7 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
 fi
 
 printf '%b\n' \
+    "\uf363  Switch layout" \
     "\uf108  System info" \
     "\uf028  Volume mixer" \
     "\uf0ae  Task manager" \

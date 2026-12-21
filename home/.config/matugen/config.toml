@@ -62,3 +62,8 @@ output_path = '~/.config/greetd/regreet.css'
 [templates.gtklock]
 input_path = './templates/gtklock.css'
 output_path = '~/.config/gtklock/style.css'
+
+# Login greeter (hyprlogin) - install with system/install-hyprlogin.sh
+[templates.hyprlogin]
+input_path = './templates/hyprlogin.conf'
+output_path = '~/.config/hyprlogin/hyprlogin.conf'

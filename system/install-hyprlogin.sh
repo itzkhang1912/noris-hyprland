@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Switch the login manager from cage+ReGreet to hyprlogin (Hyprland greeter).
+#
+# Installs:
+#   /etc/greetd/config.toml              (backed up first)
+#   /etc/hyprlogin/hyprland-greeter.lua  (us keyboard, Bibata cursor)
+#   /etc/hyprlogin/hyprlogin.conf       (matugen-generated theme)
+#
+# Run as root:  sudo ./install-hyprlogin.sh
+# Fallback:     sudo cp /etc/greetd/config.toml.bak-<stamp> /etc/greetd/config.toml && reboot
+set -euo pipefail
+
+[ "$(id -u)" -eq 0 ] || { echo "Run me with sudo." >&2; exit 1; }
+
+user=${SUDO_USER:-$(id -un)}
+home=$(getent passwd "$user" | cut -d: -f6)
+stamp=$(date +%Y%m%d-%H%M%S)
+
+echo "== greetd =="
+conf=/etc/greetd/config.toml
+cp -a "$conf" "$conf.bak-$stamp"
+echo "backup: $conf.bak-$stamp"
+cat > "$conf" <<'EOF'
+[terminal]
+vt = 1
+
+[default_session]
+command = "start-hyprland -- --config /etc/hyprlogin/hyprland-greeter.lua"
+user = "greeter"
+EOF
+
+echo "== greeter Hyprland config =="
+mkdir -p /etc/hyprlogin
+lua=/etc/hyprlogin/hyprland-greeter.lua
+if [ -e "$lua" ]; then
+    cp -a "$lua" "$lua.bak-$stamp"
+fi
+cat > "$lua" <<'EOF'
+-- Hyprland config for the hyprlogin greeter session.
+hl.on("hyprland.start", function()
+    hl.exec_cmd("hyprlogin")
+end)
+
+-- Same cursor as the desktop (Bibata is an Xcursor theme).
+hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
+hl.env("XCURSOR_SIZE", "24")
+
+hl.config({
+    cursor = { enable_hyprcursor = false },
+})
+
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto",
+    scale    = 1,
+})
+
+hl.config({
+    input = {
+        kb_layout = "us",
+    },
+})
+EOF
+
+echo "== greeter theme =="
+theme="$home/.config/hyprlogin/hyprlogin.conf"
+[ -f "$theme" ] || { echo "missing $theme (run matugen/theme.sh first)" >&2; exit 1; }
+if [ -e /etc/hyprlogin/hyprlogin.conf ]; then
+    cp -a /etc/hyprlogin/hyprlogin.conf "/etc/hyprlogin/hyprlogin.conf.bak-$stamp"
+fi
+install -Dm644 "$theme" /etc/hyprlogin/hyprlogin.conf
+
+echo
+echo "Done. Reboot to log in through hyprlogin."
+echo "Fallback: sudo cp $conf.bak-$stamp $conf && reboot"

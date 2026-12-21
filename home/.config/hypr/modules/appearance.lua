@@ -12,12 +12,9 @@ hl.config({
 
         border_size = 2,
 
-        -- Two-colour gradient that follows the wallpaper palette.
+        -- Single accent colour that follows the wallpaper palette.
         col = {
-            active_border = {
-                colors = { "rgba(" .. theme.accent .. "ee)", "rgba(" .. theme.accent2 .. "ee)" },
-                angle  = 45,
-            },
+            active_border   = "rgba(" .. theme.accent .. "ee)",
             inactive_border = "rgba(" .. theme.inactive .. "aa)",
         },
 
@@ -32,8 +29,8 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 12,
-        rounding_power = 1, -- cheaper corner AA; 2 is prettier but costs more GPU
+        rounding       = 16,
+        rounding_power = 2, -- smoother corner AA (1 is cheaper on weak GPUs)
 
         active_opacity   = 1.0,
         inactive_opacity = 1.0,

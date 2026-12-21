@@ -43,12 +43,46 @@ at, size = w.get("at", [0, 0]), w.get("size", [0, 0])
 print("%d,%d %dx%d" % (at[0], at[1], size[0], size[1]))'
 }
 
+system_info() {
+    local model kernel up cpu gpu mem swap disk bat load hypr
+    model=$(hostnamectl 2>/dev/null | awk -F': ' '/Hardware Model/{print $2; exit}')
+    [ -n "$model" ] || model=$(uname -n)
+    kernel=$(uname -r)
+    up=$(awk '{printf "%dd %dh %dm", $1/86400, ($1%86400)/3600, ($1%3600)/60}' /proc/uptime)
+    cpu=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo \
+        | sed -E 's/\(R\)//g; s/\(TM\)//g; s/ *CPU @.*//; s/ +/ /g')
+    gpu=$(lspci 2>/dev/null | awk '/VGA|3D/{sub(/.*: /,""); print; exit}' \
+        | sed -E 's/Intel Corporation //; s/ \(rev [0-9]+\)//')
+    if [[ "$gpu" == *"["*"]"* ]]; then
+        gpu="Intel ${gpu#*[}"; gpu=${gpu%%]*}
+    fi
+    mem=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{printf "%.1f / %.1f GiB", (t-a)/1048576, t/1048576}' /proc/meminfo)
+    swap=$(awk '/SwapTotal/{t=$2} /SwapFree/{f=$2} END{if (t) printf "%.1f / %.1f GiB", (t-f)/1048576, t/1048576; else print "none"}' /proc/meminfo)
+    disk=$(df -h / | awk 'NR==2{printf "%s / %s", $3, $2}')
+    bat=$(awk -F= '/CAPACITY=/{c=$2} /^POWER_SUPPLY_STATUS=/{s=$2} END{if (c) print c "% " s}' /sys/class/power_supply/BAT0/uevent 2>/dev/null)
+    load=$(cut -d" " -f1-3 /proc/loadavg)
+    hypr=$(hyprctl version | awk '/^Hyprland/{print $2; exit}')
+
+    printf '%s\n' \
+        "  $model" \
+        "  Kernel      $kernel" \
+        "  Uptime      $up" \
+        "  Load        $load" \
+        "  CPU         $cpu" \
+        "  GPU         $gpu" \
+        "  RAM         $mem" \
+        "  Swap        $swap" \
+        "  Disk /      $disk" \
+        "  Battery     $bat" \
+        "  Hyprland    $hypr"
+}
+
 if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
     sel=$1
 
     case "$sel" in
         *"System info")
-            exec foot -T "System info" -e sh -c 'fastfetch; echo; read -rp "Press Enter to close…" _'
+            system_info
             ;;
         *"Volume mixer")
             exec pavucontrol

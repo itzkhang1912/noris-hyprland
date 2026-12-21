@@ -1,13 +1,8 @@
 # Keep the prompt snappy on a 4 GB laptop
 scan_timeout = 10
 command_timeout = 1000
-add_newline = false
 
-# Line 1: directory, git, duration, status on the left - clock on the right.
-# Line 2: the prompt character.
-format = """
-[](bold #a8c8ff) $directory$git_branch$git_status$cmd_duration$status$fill$time
-$character"""
+format = '[\[ ](#e1e2e9)[](bold #a8c8ff) [$directory](bold #e1e2e9)[ \]](#e1e2e9)$git_branch$git_status$cmd_duration$status$character '
 
 [character]
 success_symbol = "[❯](bold #a8c8ff)"
@@ -26,7 +21,6 @@ format = "[$symbol$branch]($style) "
 [git_status]
 style = "bold #dbbce1"
 format = '([$all_status$ahead_behind]($style) )'
-ignore_submodules = true
 
 [cmd_duration]
 min_time = 2000
@@ -36,26 +30,3 @@ format = "[$duration]($style) "
 [status]
 disabled = false
 style = "bold #ffb4ab"
-
-# Pushes everything after it to the right edge.
-[fill]
-symbol = " "
-
-[time]
-disabled = false
-time_format = "%H:%M"
-style = "#8e9099"
-format = "[$time]($style)"
-
-# Only shows over SSH.
-[hostname]
-ssh_only = true
-style = "bold #bdc7dc"
-format = "[$hostname]($style) "
-
-# Only shows when the battery is low.
-[battery]
-style = "bold #ffb4ab"
-format = "[$symbol$percentage]($style) "
-[[battery.display]]
-threshold = 20

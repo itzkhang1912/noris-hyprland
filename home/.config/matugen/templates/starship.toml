@@ -1,13 +1,8 @@
 # Keep the prompt snappy on a 4 GB laptop
 scan_timeout = 10
 command_timeout = 1000
-add_newline = false
 
-# Line 1: directory, git, duration, status on the left - clock on the right.
-# Line 2: the prompt character.
-format = """
-[](bold #{{ colors.primary.default.hex_stripped }}) $directory$git_branch$git_status$cmd_duration$status$fill$time
-$character"""
+format = '[\[ ](#{{ colors.on_surface.default.hex_stripped }})[](bold #{{ colors.primary.default.hex_stripped }}) [$directory](bold #{{ colors.on_surface.default.hex_stripped }})[ \]](#{{ colors.on_surface.default.hex_stripped }})$git_branch$git_status$cmd_duration$status$character '
 
 [character]
 success_symbol = "[❯](bold #{{ colors.primary.default.hex_stripped }})"
@@ -26,7 +21,6 @@ format = "[$symbol$branch]($style) "
 [git_status]
 style = "bold #{{ colors.tertiary.default.hex_stripped }}"
 format = '([$all_status$ahead_behind]($style) )'
-ignore_submodules = true
 
 [cmd_duration]
 min_time = 2000
@@ -36,26 +30,3 @@ format = "[$duration]($style) "
 [status]
 disabled = false
 style = "bold #{{ colors.error.default.hex_stripped }}"
-
-# Pushes everything after it to the right edge.
-[fill]
-symbol = " "
-
-[time]
-disabled = false
-time_format = "%H:%M"
-style = "#{{ colors.outline.default.hex_stripped }}"
-format = "[$time]($style)"
-
-# Only shows over SSH.
-[hostname]
-ssh_only = true
-style = "bold #{{ colors.secondary.default.hex_stripped }}"
-format = "[$hostname]($style) "
-
-# Only shows when the battery is low.
-[battery]
-style = "bold #{{ colors.error.default.hex_stripped }}"
-format = "[$symbol$percentage]($style) "
-[[battery.display]]
-threshold = 20

@@ -75,7 +75,7 @@ system_info() {
         "  Disk /      $disk" \
         "  Battery     $bat" \
         "  Hyprland    $hypr" \
-        "  Exit"
+        "  Return"
 }
 
 volume_menu() {
@@ -94,7 +94,21 @@ volume_menu() {
         "  Toggle mute" \
         "  Mic mute (now $mic)" \
         "  Open pavucontrol" \
-        "  Exit"
+        "  Return"
+}
+
+misc_menu() {
+    printf '%b\n' \
+        "\uf363  Switch layout" \
+        "\uf108  System info" \
+        "\uf028  Volume mixer" \
+        "\uf0ae  Task manager" \
+        "\uf2d0  Window switcher" \
+        "\uf07b  File finder" \
+        "\uf120  Run command" \
+        "\uf1fb  Color picker" \
+        "\uf030  Screenshot" \
+        "\uf021  Reload Hyprland"
 }
 
 if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
@@ -146,8 +160,8 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
             # Detach: rofi only closes once this script returns.
             ( setsid resources >/dev/null 2>&1 & )
             ;;
-        *"Exit")
-            exit 0
+        *"Return")
+            misc_menu
             ;;
         *"Window switcher")
             hyprctl clients -j | python3 -c '
@@ -158,7 +172,7 @@ for i, c in enumerate(wins, 1):
     if len(title) > 64:
         title = title[:63] + "…"
     print("  %2d  %-14s %s\0info\x1f%s" % (i, c.get("class", "?"), title, c.get("address", "")))
-print("  Exit")
+print("  Return")
 '
             ;;
         *"Run command")
@@ -186,7 +200,8 @@ print("  Exit")
                 "\uf030  Full screen → annotate" \
                 "\uf030  Active window → annotate" \
                 "\uf0c7  Region → save file" \
-                "\uf0c7  Full screen → save file"
+                "\uf0c7  Full screen → save file" \
+                "\uf112  Return"
             ;;
         *"Region → annotate")
             geom=$(slurp -b '#00000099') || exit 0
@@ -216,14 +231,7 @@ print("  Exit")
     exit 0
 fi
 
-printf '%b\n' \
-    "\uf363  Switch layout" \
-    "\uf108  System info" \
-    "\uf028  Volume mixer" \
-    "\uf0ae  Task manager" \
-    "\uf2d0  Window switcher" \
-    "\uf07b  File finder" \
-    "\uf120  Run command" \
-    "\uf1fb  Color picker" \
-    "\uf030  Screenshot" \
-    "\uf021  Reload Hyprland"
+
+misc_menu
+
+misc_menu

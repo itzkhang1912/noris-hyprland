@@ -116,5 +116,13 @@ if (( apply )); then
         fi
     fi
 
+    # The login screen reads /etc/greetd/regreet.css - tell the user when it
+    # no longer matches the freshly generated palette.
+    if [[ -r /etc/greetd/regreet.css ]] \
+        && ! cmp -s "$HOME/.config/greetd/regreet.css" /etc/greetd/regreet.css; then
+        notify-send -i dialog-information "Login screen" \
+            "Palette changed - run: sudo ~/dotfiles/system/install-greeter-theme.sh"
+    fi
+
     notify-send -i "$HOME/wallpaper.jpg" "Theme updated" "$(basename "$img")"
 fi

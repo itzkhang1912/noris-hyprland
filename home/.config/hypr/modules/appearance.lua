@@ -79,6 +79,7 @@ hl.config({
 hl.config({
     cursor = {
         no_hardware_cursors  = false, -- keep cursor on the GPU plane (lowest latency)
+        enable_hyprcursor    = false, -- Bibata is an Xcursor theme
         sync_gsettings_theme = false,
     },
 

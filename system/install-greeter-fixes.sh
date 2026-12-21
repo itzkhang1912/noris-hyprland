@@ -22,7 +22,7 @@ if [ -e "$gtk" ]; then
 fi
 cat > "$gtk" <<'EOF'
 [Settings]
-gtk-cursor-theme-name=Adwaita
+gtk-cursor-theme-name=Bibata-Modern-Classic
 gtk-cursor-theme-size=24
 EOF
 echo "wrote $gtk"
@@ -38,16 +38,23 @@ import sys
 path = sys.argv[1]
 text = open(path).read()
 
-old = 'command = "cage -s -- regreet"'
-new = 'command = "sh -c \'XCURSOR_THEME=Adwaita XCURSOR_SIZE=24 exec cage -s -- regreet\'"'
+# The session (and everything ReGreet starts) inherits this redirection,
+# so UWSM/Hyprland chatter goes to a log instead of the console.
+new = ('command = "sh -c \'XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=24 '
+       'exec cage -s -- regreet >>/var/log/regreet/session.log 2>&1\'"')
 
 if new in text:
     print("already patched")
-elif old in text:
-    open(path, "w").write(text.replace(old, new))
-    print("patched", path)
 else:
-    sys.exit("unexpected command line in %s - edit it manually: %s" % (path, new))
+    # Replace whatever the current command line is.
+    out = []
+    for line in text.splitlines():
+        if line.startswith("command = "):
+            out.append(new)
+        else:
+            out.append(line)
+    open(path, "w").write("\n".join(out) + "\n")
+    print("patched", path)
 PY
 
 echo

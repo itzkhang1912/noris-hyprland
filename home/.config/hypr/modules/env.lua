@@ -3,8 +3,11 @@
 -------------------------------
 
 -- The session already exports XDG_CURRENT_DESKTOP / XDG_SESSION_TYPE /
--- XDG_SESSION_DESKTOP (UWSM), and the cursor theme/size come from the GTK
--- settings (Adwaita, 24px - the defaults), so none of that is set here.
+-- XDG_SESSION_DESKTOP (UWSM), so only the cursor is set here.
+
+-- Cursor (hyprcursor falls back to the Xcursor theme)
+hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
+hl.env("XCURSOR_SIZE", "24")
 
 -- Skip the accessibility bus unless you use a screen reader
 hl.env("NO_AT_BRIDGE", "1")

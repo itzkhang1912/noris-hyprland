@@ -15,7 +15,7 @@ stamp=$(date +%Y%m%d-%H%M%S)
 
 [ -f "$src/regreet.css" ] || { echo "missing $src/regreet.css" >&2; exit 1; }
 
-for f in regreet.css background.jpg; do
+for f in regreet.css regreet.toml background.jpg; do
     if [ -e "$dst/$f" ]; then
         cp -a "$dst/$f" "$dst/$f.bak-$stamp"
         echo "backup: $dst/$f.bak-$stamp"
@@ -28,5 +28,5 @@ if [ ! -f "$src/background.jpg" ] && [ ! -f "$dst/background.jpg" ]; then
     echo "note: no background.jpg, the greeter will use its solid color"
 fi
 
-echo "Installed $src/regreet.css -> $dst/regreet.css"
+echo "Installed $src/regreet.{css,toml} -> $dst/"
 echo "Log out (or reboot) to see it on the login screen."

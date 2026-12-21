@@ -17,7 +17,7 @@ fit = "Cover"
 
 [GTK]
 application_prefer_dark_theme = true
-cursor_theme_name = "Adwaita"
+cursor_theme_name = "Bibata-Modern-Classic"
 cursor_blink = true
 font_name = "JetBrainsMono Nerd Font 13"
 icon_theme_name = "Adwaita"

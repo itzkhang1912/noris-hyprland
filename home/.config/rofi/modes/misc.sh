@@ -135,13 +135,14 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
             volume_menu
             ;;
         *"Open pavucontrol")
-            exec pavucontrol
+            ( setsid pavucontrol >/dev/null 2>&1 & )
             ;;
         *"Volume mixer")
             volume_menu
             ;;
         *"Task manager")
-            exec resources
+            # Detach: rofi only closes once this script returns.
+            ( setsid resources >/dev/null 2>&1 & )
             ;;
         *"Exit")
             exit 0

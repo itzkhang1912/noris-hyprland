@@ -24,11 +24,11 @@ hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("resources"))
 
 -- Window management
 hl.bind(mm .. " + W",        hl.dsp.window.close())
-hl.bind(mm .. " + M",        hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mm .. " + F",        hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mm .. " + F11",      hl.dsp.window.fullscreen(0))
 hl.bind(mm .. " + J",        hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mm .. " + L",        hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mm .. " + SHIFT + L", hl.dsp.exec_cmd("wlogout"))
+hl.bind(mm .. " + M", hl.dsp.exec_cmd("wlogout"))
 
 -- Re-theme the desktop from a wallpaper (matugen, or the ImageMagick fallback)
 hl.bind(mm .. " + SHIFT + T", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/theme.sh"))

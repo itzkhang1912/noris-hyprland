@@ -15,7 +15,7 @@ SUPER + A                App launcher (rofi)
 SUPER + /                This cheatsheet
 ── Windows ──────────────────────────
 SUPER + W                Close window
-SUPER + M                Toggle floating
+SUPER + F                Toggle floating
 SUPER + J                Toggle split (dwindle)
 SUPER + F11              Fullscreen
 SUPER + ←/→/↑/↓          Focus, or snap a floating window
@@ -29,7 +29,7 @@ SUPER + CTRL + ←/→       Previous / next workspace
 SUPER + SHIFT + CTRL + ←/→    Move window to prev/next workspace
 ── Actions ──────────────────────────
 SUPER + L                Lock (hyprlock)
-SUPER + SHIFT + L        Power menu (wlogout)
+SUPER + M                Power menu (wlogout)
 SUPER + V                Clipboard history
 SUPER + .                Emoji picker
 SUPER + SHIFT + S        Screenshot region

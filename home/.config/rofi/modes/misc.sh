@@ -80,6 +80,12 @@ system_info() {
 if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
     sel=$1
 
+    # A window from the Window switcher submenu: its address is in ROFI_INFO.
+    if [[ "${ROFI_INFO:-}" == 0x* ]]; then
+        hyprctl eval "hl.dispatch(hl.dsp.focus({ window = \"address:$ROFI_INFO\" }))" >/dev/null
+        exit 0
+    fi
+
     case "$sel" in
         *"Switch layout")
             cache="${XDG_CACHE_HOME:-$HOME/.cache}/rofi-layout"
@@ -101,7 +107,15 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
             exec resources
             ;;
         *"Window switcher")
-            reopen window
+            hyprctl clients -j | python3 -c '
+import json, sys
+wins = sorted(json.load(sys.stdin), key=lambda c: (c.get("workspace", {}).get("id", 0), c.get("class", "")))
+for i, c in enumerate(wins, 1):
+    title = c.get("title") or c.get("initialTitle") or "?"
+    if len(title) > 64:
+        title = title[:63] + "…"
+    print("  %2d  %-14s %s\0info\x1f%s" % (i, c.get("class", "?"), title, c.get("address", "")))
+'
             ;;
         *"File finder")
             reopen filebrowser

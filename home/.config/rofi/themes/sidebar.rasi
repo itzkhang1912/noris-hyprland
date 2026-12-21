@@ -10,12 +10,13 @@ configuration {
     icon-theme:          "Adwaita";
     drun-display-format: "{name}";
     display-drun:        "Apps";
-    display-clipboard:   "Clip";
+    display-clipboard:   "Clipboard";
     display-emoji:       "Emoji";
     display-keybinds:   "Keybinds";
+    display-misc:        "Misc";
     display-power:       "Power";
     display-layout:      "Layout";
-    modi:                "drun,clipboard:/home/khang/.config/rofi/modes/clipboard.sh,emoji:/home/khang/.config/rofi/modes/emoji.sh,keybinds:/home/khang/.config/rofi/modes/keybinds.sh,power:/home/khang/.config/rofi/modes/power.sh,layout:/home/khang/.config/rofi/modes/layout.sh";
+    modi:                "drun,clipboard:/home/khang/.config/rofi/modes/clipboard.sh,emoji:/home/khang/.config/rofi/modes/emoji.sh,keybinds:/home/khang/.config/rofi/modes/keybinds.sh,layout:/home/khang/.config/rofi/modes/layout.sh,misc:/home/khang/.config/rofi/modes/misc.sh,power:/home/khang/.config/rofi/modes/power.sh";
     /* Left/Right hop to the mode column instead of scrolling the list sideways */
     kb-row-left:         "";
     kb-row-right:        "";

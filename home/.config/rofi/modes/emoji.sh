@@ -12,6 +12,7 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
     emoji=${1%% *}
     [ -n "$emoji" ] || exit 0
     printf '%s' "$emoji" | wl-copy
+    notify-send -t 1200 -a Emoji "Emoji copied" "$emoji"
 
     # Remember it: dedupe, newest first, capped.
     {

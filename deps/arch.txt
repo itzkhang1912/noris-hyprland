@@ -69,7 +69,6 @@ base|uwsm||UWSM
 base|xdg-desktop-portal-hyprland||XDG portal
 base|polkit||Polkit
 base|rofi-polkit-agent-git||Polkit agent (rofi UI)
-base|sddm||SDDM
 base|waybar||Waybar
 base|mako||Mako
 base|wlogout||wlogout

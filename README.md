@@ -1,7 +1,7 @@
 # Own dotfiles
 
 My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
-**Catppuccin Mocha** with a custom **Own Greeter** for SDDM.
+**Catppuccin Mocha** with a custom ReGreet theme for greetd.
 
 ```
 .
@@ -19,7 +19,6 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   │   ├── wlogout/       # power menu
 │   │   ├── gtklock/       # alternative locker (CSS + custom layout)
 │   │   ├── greetd/        # ReGreet login theme (Catppuccin, script clock)
-│   │   ├── sddm/themes/own-greeter/  # login theme (Qt6 QML)
 │   │   ├── gtk-3.0/ gtk-4.0/
 │   │   ├── fastfetch/
 │   │   └── starship.toml
@@ -61,10 +60,10 @@ The installer still understands other distro names if you add
 ## After installing
 
 - Put a wallpaper at `~/wallpaper.jpg` (used by Hyprland, hyprlock, gtklock and
-  the SDDM theme). It is not included in the repo.
+  the greeter theme). It is not included in the repo.
 - Install the fonts if your distro doesn't have them: JetBrains Mono Nerd Font
   and Dancing Script.
-- Install the SDDM theme (see the comment at the bottom of `install.sh`).
+- Apply the greeter theme: `~/.config/greetd/install.sh`.
 - If you use greetd + ReGreet, run `~/.config/greetd/install.sh` to copy the
   themed config into `/etc/greetd` (it backs up the old one first).
 - Optional: `system/logind-lid.conf` if you don't want the laptop to suspend
@@ -86,8 +85,8 @@ reloads Hyprland and the wallpaper.
   palette, hyprlock and wlogout.
 - Otherwise it falls back to ImageMagick, which only recolors the Hyprland
   borders with a simpler palette.
-- The chosen image is copied to `~/wallpaper.jpg`, so autostart and the SDDM
-  theme pick it up. The lock screen uses `~/wallpaper-lock.jpg` and only follows
+- The chosen image is copied to `~/wallpaper.jpg`, so autostart and the
+  greeter theme pick it up. The lock screen uses `~/wallpaper-lock.jpg` and only follows
   with `theme.sh --sync-lock`.
 
 Hyprland reads its border colors from `modules/colors.lua`, so the switch is
@@ -97,7 +96,7 @@ foot, rofi, hyprlock and wlogout pick the new palette up on their next launch.
 ## What is not included
 
 Browser profiles, session data, caches, keyrings, SSH/GPG keys, the wallpaper,
-the SDDM background, fonts and preview images. `.gitignore` blocks the common
+the greeter background, fonts and preview images. `.gitignore` blocks the common
 ones anyway.
 
 The only data file included is `.local/share/emoji.txt`, the emoji list used by
@@ -108,8 +107,6 @@ the rofi emoji picker.
 - **Hyprland** is configured in Lua (`hyprland.lua` + `modules/`), including
   Catppuccin colors, animations, rules and scripts for OSD, screenshots and
   clipboard history.
-- **Own Greeter** (`own-greeter`) is a Qt6 SDDM theme with a script-font
-  greeting, clock, session pills, power buttons and a show-password toggle.
 - **rofi** is the launcher/picker (wofi is the fallback). `Super+A` - or tapping
   Super alone - opens a two-panel launcher with Apps / Clip / Emoji / Keybinds /
   Power modes in `themes/sidebar.rasi`; `Super+/`, `Super+V` and `Super+.` jump
@@ -121,4 +118,4 @@ the rofi emoji picker.
 - [Catppuccin](https://github.com/catppuccin) for the palette
 - [Dancing Script](https://fonts.google.com/specimen/Dancing+Script) (SIL OFL)
 - [JetBrains Mono Nerd Font](https://github.com/ryanoasis/nerd-fonts)
-- The Hyprland, waybar, rofi, mako and SDDM communities
+- The Hyprland, waybar, rofi and mako communities

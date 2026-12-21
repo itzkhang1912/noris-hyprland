@@ -398,11 +398,6 @@ if ((!DRY)); then
             -q:v 3 "$HOME/.config/gtklock/background-blur.jpg" || true
         log "created  .config/gtklock/background-blur.jpg"
     fi
-    if [[ -f "$HOME/wallpaper.jpg" && -d "$HOME/.config/sddm/themes/own-greeter" ]]; then
-        cp "$HOME/wallpaper.jpg" "$HOME/.config/sddm/themes/own-greeter/background.jpg"
-        log "created  .config/sddm/themes/own-greeter/background.jpg"
-    fi
-
     if [[ -x "$HOME/.config/greetd/install.sh" && -d /etc/greetd ]]; then
         if ((DEFAULTS)); then
             log "greeter  run ~/.config/greetd/install.sh to apply the ReGreet theme"
@@ -425,9 +420,6 @@ Done.
 
   wallpaper   put one at ~/wallpaper.jpg
   greeter     ~/.config/greetd/install.sh applies the ReGreet theme to /etc/greetd
-  SDDM theme  sudo cp -r ~/.config/sddm/themes/own-greeter /usr/share/sddm/themes/
-              sudo mkdir -p /etc/sddm.conf.d
-              then set Current=own-greeter in /etc/sddm.conf.d/
   lid switch  see system/logind-lid.conf (optional)
   backups     ${BACKUP}
 

@@ -165,7 +165,8 @@ print("  Exit")
 '
             ;;
         *"File finder")
-            exec "$HOME/.config/rofi/file-finder.sh"
+            # Detach: the launcher must close before the finder's rofi opens.
+            ( sleep 0.25; setsid "$HOME/.config/rofi/file-finder.sh" >/dev/null 2>&1 & )
             ;;
         *"Color picker")
             if command -v hyprpicker >/dev/null 2>&1; then

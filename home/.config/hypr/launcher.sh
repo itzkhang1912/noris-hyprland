@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # Rofi launcher / modes.
-# Usage: launcher.sh [drun|clipboard|emoji|keys|power]
+# Usage: launcher.sh [drun|clipboard|emoji|keybinds|power|layout]
+#
+# Layout is remembered in ~/.cache/rofi-layout and toggled by the "Layout"
+# mode button: "side" = columns, "top" = search row + mode row + list.
 
 mode="${1:-drun}"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/rofi-layout"
+layout=$(cat "$cache" 2>/dev/null || echo side)
+theme=sidebar
+[ "$layout" = top ] && theme=sidebar-top
 
 if command -v rofi >/dev/null 2>&1; then
-    exec rofi -show "$mode" -theme sidebar -wayland-layer overlay
+    exec rofi -show "$mode" -theme "$theme" -wayland-layer overlay
 fi
 exec wofi --show drun

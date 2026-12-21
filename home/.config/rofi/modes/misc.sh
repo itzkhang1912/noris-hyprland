@@ -95,12 +95,6 @@ volume_menu() {
         "  Exit"
 }
 
-task_menu() {
-    ps -u "$USER" -o pid=,rss=,comm= --sort=-rss | head -12 \
-        | awk '{printf "  %6s  %5.1fM  %s\n", $1, $2/1024, $3}'
-    printf '%s\n' "  Exit"
-}
-
 if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
     sel=$1
 
@@ -147,7 +141,7 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
             volume_menu
             ;;
         *"Task manager")
-            task_menu
+            exec resources
             ;;
         *"Exit")
             exit 0

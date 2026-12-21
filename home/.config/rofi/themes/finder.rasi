@@ -4,6 +4,10 @@
 
 @import "palette"
 
+configuration {
+    case-smart:        true;
+}
+
 * {
     font:              "JetBrainsMono Nerd Font 12";
     background-color:  transparent;
@@ -88,4 +92,8 @@ scrollbar {
     border-radius:     2px;
     background-color:  transparent;
     handle-color:      @surface1;
+}
+
+element-text {
+    highlight: bold;
 }

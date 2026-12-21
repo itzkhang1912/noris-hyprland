@@ -34,6 +34,10 @@ configuration {
     spacing:           0;
 }
 
+configuration {
+    case-smart:        true;
+}
+
 window {
     transparency:      "real";
     location:          center;
@@ -135,4 +139,8 @@ scrollbar {
     border-radius:     2px;
     background-color:  transparent;
     handle-color:      @surface1;
+}
+
+element-text {
+    highlight: bold;
 }

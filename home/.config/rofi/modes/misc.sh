@@ -164,6 +164,9 @@ for i, c in enumerate(wins, 1):
 print("  Exit")
 '
             ;;
+        *"Run command")
+            ( sleep 0.25; setsid "$launcher" run >/dev/null 2>&1 & )
+            ;;
         *"File finder")
             # Detach: the launcher must close before the finder's rofi opens.
             ( sleep 0.25; setsid "$HOME/.config/rofi/file-finder.sh" >/dev/null 2>&1 & )
@@ -223,6 +226,7 @@ printf '%b\n' \
     "\uf0ae  Task manager" \
     "\uf2d0  Window switcher" \
     "\uf07b  File finder" \
+    "\uf120  Run command" \
     "\uf1fb  Color picker" \
     "\uf030  Screenshot" \
     "\uf021  Reload Hyprland"

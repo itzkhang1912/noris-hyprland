@@ -5,6 +5,14 @@ set -uo pipefail
 
 clear_entry="Clear clipboard history"
 
+# Shift+Delete on an entry: remove it from the history (stays open).
+if [ "${ROFI_RETV:-0}" = 3 ] && [ $# -gt 0 ]; then
+    printf '%s' "$1" | cliphist delete
+    printf '%s\n' "$clear_entry"
+    cliphist list
+    exit 0
+fi
+
 if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
     if [ "$1" = "$clear_entry" ]; then
         cliphist wipe

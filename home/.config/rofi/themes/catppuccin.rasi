@@ -1,4 +1,4 @@
-@import "catppuccin-mocha"
+@import "palette"
 
 * {
   selected-active-foreground:  @background;

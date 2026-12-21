@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Hyprland
+Comment=An intelligent dynamic tiling Wayland compositor
+Exec=/home/khang/.local/bin/hyprland-quiet
+Type=Application
+DesktopNames=Hyprland
+Keywords=tiling;wayland;compositor;

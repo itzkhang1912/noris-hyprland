@@ -9,7 +9,8 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 │   ├── .bashrc
 │   ├── .config/
 │   │   ├── hypr/          # Hyprland (Lua config), hypridle, hyprlock, theme.sh, helper scripts
-│   │   ├── wallust/       # wallpaper → palette templates
+│   │   ├── matugen/       # wallpaper → palette templates (Hyprland, waybar, mako, foot, rofi, hyprlock, wlogout)
+│   │   ├── cmd-polkit/    # rofi polkit authentication prompt
 │   │   ├── foot/          # terminal
 │   │   ├── rofi/          # launcher + dmenu pickers
 │   │   ├── waybar/        # status bar
@@ -26,7 +27,6 @@ My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
 ├── system/logind-lid.conf # optional: don't suspend on lid close
 ├── deps/                  # per-distro package lists for install.sh
 │   └── arch.txt
-├── packages.txt           # static Arch reference list
 └── install.sh
 ```
 
@@ -80,19 +80,19 @@ reloads Hyprland and the wallpaper.
 - Put images in `~/wallpapers` (also checks `~/Pictures` and `~/wallpaper.jpg`).
 - The first entry, **Add wallpaper…**, opens a file chooser and copies the
   chosen image into `~/wallpapers`.
-- With **wallust** installed (`yay -S wallust`), it uses the templates in
-  `.config/wallust/` to write `.config/hypr/modules/colors.lua`.
-- If wallust isn't installed but **matugen** is (`sudo pacman -S matugen`), it
-  uses the Material You templates in `.config/matugen/` for the same file.
-- Otherwise it falls back to ImageMagick, which writes the same file with a
-  simpler palette.
+- With **matugen** installed (`sudo pacman -S matugen`), it uses the Material
+  You templates in `.config/matugen/templates/` to recolor the whole desktop:
+  Hyprland borders (`modules/colors.lua`), waybar, mako, foot, the rofi
+  palette, hyprlock and wlogout.
+- Otherwise it falls back to ImageMagick, which only recolors the Hyprland
+  borders with a simpler palette.
 - The chosen image is copied to `~/wallpaper.jpg`, so autostart and the SDDM
   theme pick it up. The lock screen uses `~/wallpaper-lock.jpg` and only follows
   with `theme.sh --sync-lock`.
 
 Hyprland reads its border colors from `modules/colors.lua`, so the switch is
-live without restarting anything. foot does not reload its colors at runtime;
-new foot windows pick up the palette, existing ones keep theirs.
+live without restarting anything (theme.sh also reloads waybar and mako).
+foot, rofi, hyprlock and wlogout pick the new palette up on their next launch.
 
 ## What is not included
 
@@ -110,11 +110,11 @@ the rofi emoji picker.
   clipboard history.
 - **Own Greeter** (`own-greeter`) is a Qt6 SDDM theme with a script-font
   greeting, clock, session pills, power buttons and a show-password toggle.
-- **rofi** is the launcher/picker (wofi is the fallback); the same scripts drive the emoji picker, clipboard history, rice menu and
-  cheatsheet.
+- **rofi** is the launcher/picker (wofi is the fallback). `Super+A` - or tapping
+  Super alone - opens a two-panel launcher with Apps / Clip / Emoji / Keybinds /
+  Power modes in `themes/sidebar.rasi`; `Super+/`, `Super+V` and `Super+.` jump
+  straight to a mode.
 - **hyprlock** is the daily driver; **gtklock** is themed as an alternative.
-- `Super+R` opens a rice menu (theme, screenshot, clipboard, emoji, lock, power,
-  cheatsheet) and `Super+/` opens a searchable keybind cheatsheet.
 
 ## Credits
 

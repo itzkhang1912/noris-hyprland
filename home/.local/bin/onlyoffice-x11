@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Launch ONLYOFFICE inside a throwaway Xwayland (xwayland-satellite).
+#
+# Hyprland's own Xwayland is disabled, so this starts a private X server on a
+# free display only while ONLYOFFICE runs, and kills it when the app exits.
+# Any extra arguments are forwarded to onlyoffice-desktopeditors, e.g.:
+#   onlyoffice-x11 --system-title-bar file.docx
+set -uo pipefail
+
+app=/usr/bin/onlyoffice-desktopeditors
+
+cleanup() {
+    if [ -n "${sat_pid:-}" ]; then
+        kill "$sat_pid" 2>/dev/null || true
+        wait "$sat_pid" 2>/dev/null || true
+    fi
+}
+trap cleanup EXIT INT TERM HUP
+
+# First free X display number.
+disp=""
+for n in $(seq 1 9); do
+    if [ ! -e "/tmp/.X11-unix/X$n" ] && [ ! -e "/tmp/.X$n-lock" ]; then
+        disp=":$n"
+        break
+    fi
+done
+if [ -z "$disp" ]; then
+    echo "onlyoffice-x11: no free X display" >&2
+    exit 1
+fi
+
+xwayland-satellite "$disp" >/dev/null 2>&1 &
+sat_pid=$!
+
+# Wait for the X socket to appear.
+for _ in $(seq 1 100); do
+    [ -S "/tmp/.X11-unix/X${disp#:}" ] && break
+    sleep 0.05
+done
+if [ ! -S "/tmp/.X11-unix/X${disp#:}" ]; then
+    echo "onlyoffice-x11: xwayland-satellite failed to start" >&2
+    exit 1
+fi
+
+DISPLAY="$disp" "$app" "$@"

@@ -10,8 +10,11 @@ hl.bind(mm .. " + T", hl.dsp.exec_cmd(vars.terminal))
 hl.bind(mm .. " + B", hl.dsp.exec_cmd(vars.browser))
 hl.bind(mm .. " + E", hl.dsp.exec_cmd(vars.fileManager))
 hl.bind(mm .. " + A", hl.dsp.exec_cmd(vars.launcher))
-hl.bind(mm .. " + R", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/rice-menu.sh"))
-hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/cheatsheet.sh"))
+
+-- Tap Super alone to toggle the launcher. Release bind: SUPER + <key> combos
+-- still work normally. pkill -x so it never matches power-profiles-daemon.
+hl.bind("Super_L", hl.dsp.exec_cmd("pkill -x rofi || " .. vars.launcher), { release = true })
+hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.launcher .. " keys"))
 
 -- Toggle input method (English <-> Vietnamese) globally, like Win+Space
 hl.bind(mm .. " + space", hl.dsp.exec_cmd("fcitx5-remote -t"))
@@ -27,12 +30,12 @@ hl.bind(mm .. " + J",        hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mm .. " + L",        hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mm .. " + SHIFT + L", hl.dsp.exec_cmd("wlogout"))
 
--- Re-theme the desktop from a wallpaper (wallust, or the ImageMagick fallback)
+-- Re-theme the desktop from a wallpaper (matugen, or the ImageMagick fallback)
 hl.bind(mm .. " + SHIFT + T", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/theme.sh"))
 
--- Clipboard history and emoji picker
-hl.bind(mm .. " + V",      hl.dsp.exec_cmd(vars.home .. "/.config/hypr/cliphist-menu.sh"))
-hl.bind(mm .. " + period", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/emoji-menu.sh"))
+-- Clipboard history and emoji picker (sidebar modes)
+hl.bind(mm .. " + V",      hl.dsp.exec_cmd(vars.launcher .. " clipboard"))
+hl.bind(mm .. " + period", hl.dsp.exec_cmd(vars.launcher .. " emoji"))
 
 -- Screenshots (grim + slurp, annotated with satty)
 hl.bind(mm .. " + SHIFT + S", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/screenshot.sh"))
@@ -73,10 +76,6 @@ hl.bind(mm .. " + CTRL + right", hl.dsp.focus({ workspace = "r+1" }))
 -- Move active window to next/previous workspace
 hl.bind(mm .. " + SHIFT + CTRL + left",  hl.dsp.window.move({ workspace = "r-1" }))
 hl.bind(mm .. " + SHIFT + CTRL + right", hl.dsp.window.move({ workspace = "r+1" }))
-
--- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mm .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mm .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mm .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })

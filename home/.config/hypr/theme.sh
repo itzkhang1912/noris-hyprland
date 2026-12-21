@@ -60,11 +60,11 @@ fi
 
 [[ -f "$img" ]] || { notify-send "Theme" "Not a file: $img"; exit 1; }
 
-if command -v wallust >/dev/null 2>&1; then
-    wallust run "$img"
-elif command -v matugen >/dev/null 2>&1; then
+if command -v matugen >/dev/null 2>&1; then
     matugen image "$img"
 else
+    # Fallback: only recolors Hyprland borders. Install matugen to theme
+    # waybar, mako, foot, rofi, hyprlock and wlogout too.
     python "$script_dir/palette.py" "$img"
 fi
 
@@ -82,6 +82,15 @@ if (( apply )); then
         cp -f "$img" "$HOME/wallpaper.jpg"
     fi
 
+    # Frosted header for the rofi launcher (blurred wallpaper).
+    if command -v magick >/dev/null 2>&1; then
+        magick "$HOME/wallpaper.jpg" -resize 1000x -blur 0x16 \
+            "$HOME/.cache/rofi-header.jpg" 2>/dev/null || true
+    elif command -v convert >/dev/null 2>&1; then
+        convert "$HOME/wallpaper.jpg" -resize 1000x -blur 0x16 \
+            "$HOME/.cache/rofi-header.jpg" 2>/dev/null || true
+    fi
+
     # Seed the lock wallpaper once; only update it when asked.
     [[ -f "$lock" ]] || cp -f "$HOME/wallpaper.jpg" "$lock"
     if (( sync_lock )); then
@@ -92,6 +101,11 @@ if (( apply )); then
     setsid swaybg -i "$HOME/wallpaper.jpg" -m fill >/dev/null 2>&1 &
 
     hyprctl reload >/dev/null
+
+    # Re-apply the generated palettes to the running apps.
+    # (foot, rofi, hyprlock and wlogout pick theirs up on next launch.)
+    pkill -SIGUSR2 waybar 2>/dev/null || true
+    makoctl reload 2>/dev/null || true
 
     # gtklock blur follows the lock wallpaper, not the desktop one.
     if [[ -f "$lock" ]] && command -v ffmpeg >/dev/null 2>&1 && [[ -d "$HOME/.config/gtklock" ]]; then

@@ -68,7 +68,7 @@ base|hyprlock||Hyprlock
 base|uwsm||UWSM
 base|xdg-desktop-portal-hyprland||XDG portal
 base|polkit||Polkit
-base|hyprpolkitagent||Polkit agent
+base|rofi-polkit-agent-git||Polkit agent (rofi UI)
 base|sddm||SDDM
 base|waybar||Waybar
 base|mako||Mako

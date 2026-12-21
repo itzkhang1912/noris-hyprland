@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fallback palette generator, used until wallust is installed.
+"""Fallback palette generator, used until matugen is installed.
 
 Extracts a palette from an image with ImageMagick and writes the same two
-files the wallust templates produce.
+files the matugen templates produce.
 """
 import colorsys
 import os

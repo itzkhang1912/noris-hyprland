@@ -7,17 +7,22 @@ local theme = require("modules.colors")
 hl.config({
     general = {
         gaps_in  = 4,
-        gaps_out = 2, 10, 10, 10,
+        -- Named fields: in Lua a bare "2, 8, 8, 8" only sets the first value.
+        gaps_out = { top = 2, right = 8, bottom = 8, left = 8 },
 
         border_size = 2,
 
+        -- Two-colour gradient that follows the wallpaper palette.
         col = {
-            active_border   = "rgba(" .. theme.accent .. "ee)",
+            active_border = {
+                colors = { "rgba(" .. theme.accent .. "ee)", "rgba(" .. theme.accent2 .. "ee)" },
+                angle  = 45,
+            },
             inactive_border = "rgba(" .. theme.inactive .. "aa)",
         },
 
         resize_on_border = false,
-        allow_tearing    = false,
+        allow_tearing    = true, -- master toggle for tearing (needs an `immediate` rule)
         layout           = "dwindle",
 
         -- Hyprland 0.5x: snap windows to edges/each other
@@ -70,5 +75,27 @@ hl.config({
 
     scrolling = {
         fullscreen_on_one_column = true,
+    },
+})
+
+-- Latency / performance tuning
+hl.config({
+    cursor = {
+        no_hardware_cursors  = false, -- keep cursor on the GPU plane (lowest latency)
+        sync_gsettings_theme = false,
+    },
+
+    render = {
+        direct_scanout = 1, -- bypass compositor rendering for fullscreen games
+    },
+
+    debug = {
+        disable_logs = true, -- minor I/O savings during heavy frame spikes
+    },
+
+    -- No X11 apps in daily use; Xwayland costs ~34 MiB. Re-enable if an app
+    -- refuses to start: xwayland = { enabled = true }.
+    xwayland = {
+        enabled = false,
     },
 })

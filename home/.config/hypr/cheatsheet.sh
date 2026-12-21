@@ -12,7 +12,6 @@ SUPER + T                Terminal (foot)
 SUPER + B                Browser (Helium)
 SUPER + E                File manager (Thunar)
 SUPER + A                App launcher (rofi)
-SUPER + R                Menu
 SUPER + /                This cheatsheet
 ── Windows ──────────────────────────
 SUPER + W                Close window
@@ -41,5 +40,10 @@ XF86 volume / brightness keys
 XF86 play / next / prev
 EOF
 )
+
+if [ "${1:-}" = "--print" ]; then
+    printf '%s\n' "$list"
+    exit 0
+fi
 
 printf '%s\n' "$list" | ui_pick 'Keys' 20 60 1 'Filter keybinds…'

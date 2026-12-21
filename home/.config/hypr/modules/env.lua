@@ -2,18 +2,12 @@
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
 
--- Cursor size and theme (breeze-cursors is installed; swap for Bibata if you prefer)
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("XCURSOR_THEME", "Adwaita")
+-- The session already exports XDG_CURRENT_DESKTOP / XDG_SESSION_TYPE /
+-- XDG_SESSION_DESKTOP (UWSM), and the cursor theme/size come from the GTK
+-- settings (Adwaita, 24px - the defaults), so none of that is set here.
 
 -- Skip the accessibility bus unless you use a screen reader
 hl.env("NO_AT_BRIDGE", "1")
-
--- Wayland / desktop session
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-hl.env("XDG_SESSION_TYPE", "wayland")
-hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
 -- Toolkit backends (let apps auto-detect where possible)
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")

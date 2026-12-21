@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Start Hyprland through uwsm with the chatty startup output going to a log file
+# instead of the console (that was the text flashing after the greeter).
+#
+# Installed as a wayland-session override:
+#   ~/.local/share/wayland-sessions/hyprland.desktop
+# Delete that file to get the old, noisy behavior back.
+# Log: $XDG_RUNTIME_DIR/hypr-session.log
+
+log="${XDG_RUNTIME_DIR:-/tmp}/hypr-session.log"
+exec /usr/bin/start-hyprland "$@" >>"$log" 2>&1

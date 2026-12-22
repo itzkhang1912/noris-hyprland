@@ -117,10 +117,10 @@
             "mode-mon-col": 3,
             "weeks-pos": "right",
             "format": {
-                "months": "<span color='#ffffff'><b>{}</b></span>",
-                "days": "<span color='#e2e2e2'>{}</span>",
-                "weeks": "<span color='#919191'><b>W{}</b></span>",
-                "weekdays": "<span color='#e2e2e2'><b>{}</b></span>",
+                "months": "<span color='#d7bafb'><b>{}</b></span>",
+                "days": "<span color='#e7e0e8'>{}</span>",
+                "weeks": "<span color='#958e99'><b>W{}</b></span>",
+                "weekdays": "<span color='#f2b7c1'><b>{}</b></span>",
                 "today": "<span color='#ffb4ab'><b><u>{}</u></b></span>"
             }
         },

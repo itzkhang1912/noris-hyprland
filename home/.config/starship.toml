@@ -4,33 +4,33 @@
 scan_timeout = 10
 command_timeout = 1000
 
-format = '[\[ ](#e2e2e2)[](bold #ffffff) [$directory](bold #e2e2e2)[ \]](#e2e2e2)$git_branch$git_status$cmd_duration$status$character '
+format = '[\[ ](#e7e0e8)[](bold #d7bafb) [$directory](bold #e7e0e8)[ \]](#e7e0e8)$git_branch$git_status$cmd_duration$status$character '
 
 [character]
-success_symbol = "[❯](bold #ffffff)"
+success_symbol = "[❯](bold #d7bafb)"
 error_symbol = "[❯](bold #ffb4ab)"
-vimcmd_symbol = "[❮](bold #c6c6c6)"
+vimcmd_symbol = "[❮](bold #cfc2da)"
 
 [directory]
 truncation_length = 3
 truncate_to_repo = true
 truncation_symbol = "…/"
-style = "bold #e2e2e2"
+style = "bold #e7e0e8"
 
 [git_branch]
 truncation_length = 24
 truncation_symbol = "…"
-style = "bold #e2e2e2"
+style = "bold #f2b7c1"
 format = "[$symbol$branch]($style) "
 
 [git_status]
-style = "bold #e2e2e2"
+style = "bold #f2b7c1"
 format = '([$all_status$ahead_behind]($style) )'
 ignore_submodules = true
 
 [cmd_duration]
 min_time = 2000
-style = "#919191"
+style = "#958e99"
 format = "[$duration]($style) "
 
 [status]

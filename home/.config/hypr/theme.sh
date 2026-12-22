@@ -40,7 +40,7 @@ if [[ -z "$img" ]]; then
 
     while :; do
         mapfile -t imgs < <(
-            find "$HOME/wallpaper" "$HOME/wallpapers" "$HOME/Pictures" -maxdepth 2 -type f \
+            find "$HOME/wallpaper" "$HOME/Pictures" -maxdepth 2 -type f \
                 \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null \
                 | sort -u
         )
@@ -115,7 +115,7 @@ fi
 [[ -f "$img" ]] || { notify-send "Theme" "Not a file: $img"; exit 1; }
 
 if command -v matugen >/dev/null 2>&1; then
-    matugen image "$img" -t scheme-monochrome
+    matugen image "$img"
 else
     # Fallback: only recolors Hyprland borders. Install matugen to theme
     # waybar, mako, foot, rofi, hyprlock and wlogout too.
@@ -131,10 +131,10 @@ if (( apply )); then
     if [[ -f "$cur_wall" ]] \
         && [[ "$(readlink -f "$img")" != "$(readlink -f "$cur_wall")" ]]; then
         h=$(sha256sum "$cur_wall" | cut -d' ' -f1)
-        if ! find "$HOME/wallpaper" "$HOME/wallpapers" -maxdepth 1 -type f \
+        if ! find "$HOME/wallpaper" -maxdepth 1 -type f \
                 -exec sha256sum {} + 2>/dev/null | grep -q "^$h"; then
-            mkdir -p "$HOME/wallpapers"
-            cp -f "$cur_wall" "$HOME/wallpapers/previous-$(date +%Y%m%d-%H%M%S).jpg"
+            mkdir -p "$HOME/wallpaper"
+            cp -f "$cur_wall" "$HOME/wallpaper/previous-$(date +%Y%m%d-%H%M%S).jpg"
         fi
         cp -f "$img" "$cur_wall"
     fi

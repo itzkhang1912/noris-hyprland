@@ -25,7 +25,8 @@ cat > "$conf" <<'EOF'
 vt = 1
 
 [default_session]
-command = "start-hyprland -- --config /etc/hyprlogin/hyprland-greeter.lua"
+# Output goes to a log instead of the console.
+command = "sh -c 'exec start-hyprland -- --config /etc/hyprlogin/hyprland-greeter.lua >>/tmp/hyprlogin-greeter.log 2>&1'"
 user = "greeter"
 EOF
 
@@ -62,6 +63,15 @@ hl.config({
     },
 })
 EOF
+
+echo "== session list =="
+sessions=/etc/hyprlogin/wayland-sessions
+mkdir -p "$sessions"
+cp -f /usr/share/wayland-sessions/*.desktop "$sessions/" 2>/dev/null || true
+if [ -f "$home/.local/share/wayland-sessions/hyprland.desktop" ]; then
+    cp -f "$home/.local/share/wayland-sessions/hyprland.desktop" "$sessions/"
+    echo "installed the quiet Hyprland session"
+fi
 
 echo "== greeter theme =="
 theme="$home/.config/hyprlogin/hyprlogin.conf"

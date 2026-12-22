@@ -1,29 +1,32 @@
 # Own dotfiles
 
-My Arch + Hyprland setup on an HP EliteBook 820 G3, themed around
-**Catppuccin Mocha** with a custom ReGreet theme for greetd.
+My Arch + Hyprland setup on an HP EliteBook 820 G3. The palette comes from
+**matugen** (Material You, generated from the wallpaper) and drives every
+themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
 
 ```
 .
 ├── home/                  # everything that goes into $HOME
 │   ├── .bashrc
 │   ├── .config/
-│   │   ├── hypr/          # Hyprland (Lua config), hypridle, hyprlock, theme.sh, helper scripts
-│   │   ├── matugen/       # wallpaper → palette templates (Hyprland, waybar, mako, foot, rofi, hyprlock, wlogout)
+│   │   ├── hypr/          # Hyprland (Lua config), hypridle, hyprlock, theme.sh, wallpaper carousel, helpers
+│   │   ├── matugen/       # wallpaper → palette templates for everything themed
+│   │   ├── rofi/          # sidebar launcher, modes (apps/clipboard/emoji/keybinds/misc/power) + themes
 │   │   ├── cmd-polkit/    # rofi polkit authentication prompt
-│   │   ├── foot/          # terminal
-│   │   ├── rofi/          # launcher + dmenu pickers
 │   │   ├── waybar/        # status bar
-│   │   ├── ironbar/       # alternative bar
 │   │   ├── mako/          # notifications
+│   │   ├── foot/          # terminal
+│   │   ├── hyprlogin/     # login-screen theme (Hyprland greeter)
+│   │   ├── greetd/        # greeter wallpaper + config
+│   │   ├── gtklock/       # alternative locker
 │   │   ├── wlogout/       # power menu
-│   │   ├── gtklock/       # alternative locker (CSS + custom layout)
-│   │   ├── greetd/        # ReGreet login theme (Catppuccin, script clock)
-│   │   ├── gtk-3.0/ gtk-4.0/
+│   │   ├── ironbar/       # alternative bar
+│   │   ├── gtk-3.0/ gtk-4.0/ qt6ct/   # colour overrides for GTK/Qt apps
 │   │   ├── fastfetch/
 │   │   └── starship.toml
-│   └── .local/share/emoji.txt
-├── system/logind-lid.conf # optional: don't suspend on lid close
+│   ├── .local/share/emoji.txt
+│   └── wallpaper/         # default wallpaper set (w1 is the default)
+├── system/                # root-only helpers (greeter install, performance tweaks, ...)
 ├── deps/                  # per-distro package lists for install.sh
 │   └── arch.txt
 └── install.sh
@@ -59,13 +62,12 @@ The installer still understands other distro names if you add
 
 ## After installing
 
-- Put a wallpaper at `~/wallpaper.jpg` (used by Hyprland, hyprlock, gtklock and
-  the greeter theme). It is not included in the repo.
+- A default wallpaper set ships in `wallpaper/` (w1 is the default and is
+  seeded to `~/wallpaper.jpg`). `Super+Shift+T` picks another one.
 - Install the fonts if your distro doesn't have them: JetBrains Mono Nerd Font
   and Dancing Script.
-- Apply the greeter theme: `~/.config/greetd/install.sh`.
-- If you use greetd + ReGreet, run `~/.config/greetd/install.sh` to copy the
-  themed config into `/etc/greetd` (it backs up the old one first).
+- Login screen: `sudo system/install-hyprlogin.sh` switches greetd to
+  hyprlogin and installs the generated theme (it backs up the old config).
 - Optional: `system/logind-lid.conf` if you don't want the laptop to suspend
   when the lid closes.
 - If you remove Plasma: `qt6ct` is installed by the base package list and
@@ -105,7 +107,7 @@ the rofi emoji picker.
 ## Key pieces
 
 - **Hyprland** is configured in Lua (`hyprland.lua` + `modules/`), including
-  Catppuccin colors, animations, rules and scripts for OSD, screenshots and
+  matugen colors, animations, rules and scripts for OSD, screenshots and
   clipboard history.
 - **rofi** is the launcher/picker (wofi is the fallback). `Super+A` - or tapping
   Super alone - opens a two-panel launcher with Apps / Clip / Emoji / Keybinds /
@@ -115,7 +117,7 @@ the rofi emoji picker.
 
 ## Credits
 
-- [Catppuccin](https://github.com/catppuccin) for the palette
+- [matugen](https://github.com/InioX/matugen) for the Material You palette
 - [Dancing Script](https://fonts.google.com/specimen/Dancing+Script) (SIL OFL)
 - [JetBrains Mono Nerd Font](https://github.com/ryanoasis/nerd-fonts)
 - The Hyprland, waybar, rofi and mako communities

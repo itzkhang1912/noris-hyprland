@@ -49,6 +49,7 @@
     background: alpha(@accent, 0.25);
     color: @accent;
     font-weight: bold;
+    padding: 0 14px;   /* the active workspace becomes a wider pill */
 }
 
 #workspaces button.urgent {

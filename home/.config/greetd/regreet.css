@@ -21,27 +21,27 @@
 /* Palette                                                            */
 /* ------------------------------------------------------------------ */
 
-@define-color ctp_crust    #131313;
-@define-color ctp_mantle   #0e0e0e;
-@define-color ctp_base     #131313;
-@define-color ctp_surface0 #1f1f1f;
-@define-color ctp_surface1 #474747;
-@define-color ctp_overlay0 #919191;
-@define-color ctp_subtext0 #c6c6c6;
-@define-color ctp_text     #e2e2e2;
-@define-color ctp_blue     #ffffff;
-@define-color ctp_lavender #ffffff;
-@define-color ctp_mauve    #e2e2e2;
+@define-color ctp_crust    #121318;
+@define-color ctp_mantle   #0c0e13;
+@define-color ctp_base     #121318;
+@define-color ctp_surface0 #1e1f25;
+@define-color ctp_surface1 #44474f;
+@define-color ctp_overlay0 #8e9099;
+@define-color ctp_subtext0 #c5c6d0;
+@define-color ctp_text     #e2e2e9;
+@define-color ctp_blue     #afc6ff;
+@define-color ctp_lavender #afc6ff;
+@define-color ctp_mauve    #dfbbde;
 @define-color ctp_red      #ffb4ab;
-@define-color ctp_green    #c6c6c6;
-@define-color ctp_yellow   #e2e2e2;
-@define-color ctp_teal     #c6c6c6;
+@define-color ctp_green    #bfc6dc;
+@define-color ctp_yellow   #dfbbde;
+@define-color ctp_teal     #bfc6dc;
 
 /* blue-tinted darks so the greeter blends with the wallpaper */
-@define-color night0 #0e0e0e;
-@define-color night1 #1b1b1b;
-@define-color night2 #1f1f1f;
-@define-color night3 #2a2a2a;
+@define-color night0 #0c0e13;
+@define-color night1 #1a1b20;
+@define-color night2 #1e1f25;
+@define-color night3 #282a2f;
 
 /* ------------------------------------------------------------------ */
 /* Window + wallpaper                                                 */

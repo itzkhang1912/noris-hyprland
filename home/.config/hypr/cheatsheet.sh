@@ -11,7 +11,8 @@ list=$(
 SUPER + T                Terminal (foot)
 SUPER + B                Browser (Helium)
 SUPER + E                File manager (Thunar)
-SUPER + A                App launcher (rofi)
+SUPER + A                App launcher (sidebar)
+TAP Super                Toggle the launcher
 SUPER + /                This cheatsheet
 ── Windows ──────────────────────────
 SUPER + W                Close window
@@ -33,7 +34,7 @@ SUPER + M                Power menu (wlogout)
 SUPER + V                Clipboard history
 SUPER + .                Emoji picker
 SUPER + SHIFT + S        Screenshot region
-SUPER + SHIFT + T        Change theme
+SUPER + SHIFT + T        Wallpaper / theme picker
 SUPER + SPACE            Toggle keyboard language (fcitx5)
 ── Media ────────────────────────────
 XF86 volume / brightness keys

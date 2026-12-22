@@ -75,8 +75,8 @@ The installer still understands other distro names if you add
 
 ## Theming
 
-`Super+Shift+T` picks a wallpaper with rofi, regenerates the palette and
-reloads Hyprland and the wallpaper.
+`Super+Shift+T` opens the wallpaper carousel (`theme.sh --rofi` for a rofi grid),
+regenerates the palette and reloads Hyprland and the wallpaper.
 
 - Put images in `~/wallpapers` (also checks `~/Pictures` and `~/wallpaper.jpg`).
 - The first entry, **Add wallpaper…**, opens a file chooser and copies the

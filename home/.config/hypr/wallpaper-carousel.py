@@ -329,14 +329,12 @@ class Carousel(Gtk.Window):
             self._refresh()
 
     def _current_wallpaper(self):
-        """The wallpaper last applied, as recorded by theme.sh."""
+        """The wallpaper last applied (any location), as recorded by theme.sh."""
         try:
             path = open(os.path.join(HOME, ".cache/current-wallpaper")).read().strip()
         except OSError:
             return ""
-        if not os.path.isfile(path):
-            return ""
-        return path if any(path.startswith(d + "/") for d in COLLECTIONS) else ""
+        return path if os.path.isfile(path) else ""
 
     def _reload(self):
         self.files = list_wallpapers()
@@ -351,7 +349,7 @@ class Carousel(Gtk.Window):
             notify = Gtk.MessageDialog(
                 transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
                 buttons=Gtk.ButtonsType.OK,
-                text="The current wallpaper is not a file in ~/wallpaper.")
+                text="No current wallpaper is tracked yet.")
             notify.run()
             notify.destroy()
         self._reload()

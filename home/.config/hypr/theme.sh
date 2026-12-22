@@ -125,17 +125,10 @@ fi
 if (( apply )); then
     lock="$HOME/wallpaper-lock.jpg"
 
-    # Archive the wallpaper we're replacing - but only if an identical file
-    # is not still around in one of the wallpaper folders.
+    # Apply it: the source stays where it is, we only remember its path so
+    # "Remove current" knows what to remove. No archive copies.
     cur_wall="$HOME/wallpaper.jpg"
-    if [[ -f "$cur_wall" ]] \
-        && [[ "$(readlink -f "$img")" != "$(readlink -f "$cur_wall")" ]]; then
-        h=$(sha256sum "$cur_wall" | cut -d' ' -f1)
-        if ! find "$HOME/wallpaper" -maxdepth 1 -type f \
-                -exec sha256sum {} + 2>/dev/null | grep -q "^$h"; then
-            mkdir -p "$HOME/wallpaper"
-            cp -f "$cur_wall" "$HOME/wallpaper/previous-$(date +%Y%m%d-%H%M%S).jpg"
-        fi
+    if [[ "$(readlink -f "$img")" != "$(readlink -f "$cur_wall")" ]]; then
         cp -f "$img" "$cur_wall"
     fi
     printf '%s\n' "$img" > "$HOME/.cache/current-wallpaper"

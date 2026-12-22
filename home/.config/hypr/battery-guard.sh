@@ -66,12 +66,11 @@ set_idle() { # set_idle low|normal
     fi
 }
 
-tick() {
-    local capacity status charging level last
-    capacity=$(cat "$BAT/capacity" 2>/dev/null) || return 0
-    status=$(cat "$BAT/status" 2>/dev/null || echo Unknown)
+handle() { # handle <capacity> <status>
+    local capacity=$1 status=$2 charging level last
+    [ -n "$capacity" ] || return 0
     charging=0
-    case "$status" in Charging|Full) charging=1 ;; esac
+    case "${status,,}" in charging|full|fully-charged|pending-charge) charging=1 ;; esac
     last=${S[level]:-0}
 
     if [ "$charging" = 1 ]; then
@@ -122,9 +121,45 @@ tick() {
     save_state
 }
 
+read_bat() {
+    local c s
+    c=$(cat "$BAT/capacity" 2>/dev/null) || return 0
+    s=$(cat "$BAT/status" 2>/dev/null || echo Unknown)
+    handle "$c" "$s"
+}
+
+watch_upower() { # event driven: react to BAT0 property changes
+    local capacity="" status="" line active=0
+    upower --monitor 2>/dev/null | while IFS= read -r line; do
+        case "$line" in
+            *"device changed:"*)
+                case "$line" in *BAT0*) active=1 ;; *) active=0 ;; esac
+                continue
+                ;;
+            *percentage:*)
+                [ "$active" = 1 ] || continue
+                capacity=${line##* }
+                capacity=${capacity%\%}
+                ;;
+            *"state:"*)
+                [ "$active" = 1 ] || continue
+                status=${line##* }
+                ;;
+            *) continue ;;
+        esac
+        [ -n "$capacity" ] && [ -n "$status" ] && handle "$capacity" "$status"
+    done
+}
+
 load_state
+
+# upower events when available, tiny polling loop otherwise
+if [ "${ONCE:-0}" != 1 ] && command -v upower >/dev/null 2>&1 && upower -e >/dev/null 2>&1; then
+    watch_upower
+fi
+
 while :; do
-    tick
+    read_bat
     [ "${ONCE:-0}" = 1 ] && break
     sleep "$INTERVAL"
 done

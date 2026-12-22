@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Alt+Tab: Hyprland's cyclenext plus a small "Desktop N" popup.
+# Alt+Tab: next active desktop (wraps around) + a small Hyprland popup.
 set -uo pipefail
 
-hyprctl eval 'hl.dispatch(hl.dsp.window.cycle_next())' >/dev/null 2>&1
+cur=$(hyprctl activeworkspace | awk '/^workspace / {print $2}')
+mapfile -t ws < <(hyprctl workspaces | awk '/^workspace / && $2 > 0 {print $2}' | sort -n)
+[ "${#ws[@]}" -gt 0 ] || exit 0
 
-ws=$(hyprctl activeworkspace 2>/dev/null | awk '{print $3}')
-[ -n "${ws:-}" ] && notify-send -t 700 -a Hyprland \
-    -h string:x-canonical-private-synchronous:desktop \
-    "Desktop $ws" " "
+next=${ws[0]}
+for i in "${!ws[@]}"; do
+    if [ "${ws[$i]}" = "$cur" ]; then
+        next=${ws[$(((i + 1) % ${#ws[@]}))]}
+        break
+    fi
+done
+
+hyprctl eval "hl.dispatch(hl.dsp.focus({ workspace = $next }))" >/dev/null 2>&1
+hyprctl notify 1 900 "rgb(ffffff)" "Desktop $next" >/dev/null 2>&1 || true

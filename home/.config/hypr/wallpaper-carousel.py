@@ -2,8 +2,9 @@
 """Wallpaper carousel - GTK3 layer-shell picker.
 
 Three previews: previous / current / next. Left/Right (or clicking a side
-image) moves, Enter or Set applies by running theme.sh, Esc closes.
-Buttons: add wallpapers, remove all (to trash, with a confirm click).
+image) moves with a short fade, Enter or Set applies by running theme.sh,
+Esc closes. Buttons: add wallpapers, remove all (to trash, with a confirm
+click).
 
 Colors come from the matugen-generated rofi palette, so it follows the
 wallpaper like everything else.
@@ -13,6 +14,7 @@ import fcntl
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -33,6 +35,8 @@ EXTS = ("*.jpg", "*.jpeg", "*.png", "*.webp")
 
 CENTER_W, CENTER_H = 480, 270
 SIDE_W, SIDE_H = 220, 124
+SIDE_OPACITY = 0.45
+MAX_CACHE = 60
 
 
 def load_palette():
@@ -43,7 +47,6 @@ def load_palette():
         "surface0": "#1d2024",
         "overlay0": "#8e9099",
         "red": "#ffb4ab",
-        "green": "#bdc7dc",
     }
     try:
         text = open(PALETTE).read()
@@ -66,9 +69,20 @@ def list_wallpapers():
     return files
 
 
-def pixbuf(path, w, h):
+def load_pixbuf(path, w, h):
+    """Decode straight to the preview size instead of decoding 4K then scaling."""
     try:
-        return GdkPixbuf.Pixbuf.new_from_file_at_scale(path, w, h, True)
+        loader = GdkPixbuf.PixbufLoader()
+
+        def on_size_prepared(_loader, width, height):
+            scale = min(w / width, h / height, 1.0)
+            _loader.set_size(max(1, round(width * scale)), max(1, round(height * scale)))
+
+        loader.connect("size-prepared", on_size_prepared)
+        with open(path, "rb") as handle:
+            loader.write(handle.read())
+        loader.close()
+        return loader.get_pixbuf()
     except Exception:
         return None
 
@@ -80,6 +94,8 @@ class Carousel(Gtk.Window):
         self.files = list_wallpapers()
         self.index = 0
         self.confirm_remove = False
+        self._cache = {}
+        self._anim = {}
 
         GtkLayerShell.init_for_window(self)
         GtkLayerShell.set_namespace(self, "wallpaper-carousel")
@@ -94,7 +110,7 @@ class Carousel(Gtk.Window):
         self.connect("key-press-event", self.on_key)
         self._load_css()
         self._build()
-        self._refresh()
+        self._refresh(animate=False)
 
     # ---------------------------------------------------------------- UI
     def _load_css(self):
@@ -154,9 +170,9 @@ class Carousel(Gtk.Window):
         # carousel
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         row.set_valign(Gtk.Align.CENTER)
-        self.prev = self._preview(SIDE_W, SIDE_H, 0.45, -1)
+        self.prev = self._preview(SIDE_W, SIDE_H, SIDE_OPACITY, -1)
         self.cur = self._preview(CENTER_W, CENTER_H, 1.0, 0)
-        self.next = self._preview(SIDE_W, SIDE_H, 0.45, +1)
+        self.next = self._preview(SIDE_W, SIDE_H, SIDE_OPACITY, +1)
         for box, _ in (self.prev, self.cur, self.next):
             box.set_valign(Gtk.Align.CENTER)
         row.pack_start(self.prev[0], True, False, 0)
@@ -200,26 +216,58 @@ class Carousel(Gtk.Window):
     def _wrap(self, i):
         return i % len(self.files) if self.files else 0
 
-    def _refresh(self):
+    def _thumb(self, path, w, h):
+        """Scaled pixbuf, cached by path+size+mtime (a 4K photo decodes once)."""
+        try:
+            key = (path, w, h, os.path.getmtime(path))
+        except OSError:
+            return None
+        if key not in self._cache:
+            if len(self._cache) >= MAX_CACHE:
+                self._cache.clear()
+            self._cache[key] = load_pixbuf(path, w, h)
+        return self._cache[key]
+
+    def _fade(self, widget, target, steps=8, interval=12):
+        """Cheap opacity animation driven by GLib timeouts."""
+        if widget in self._anim:
+            GLib.source_remove(self._anim.pop(widget))
+        start = widget.get_opacity()
+        state = {"n": 0}
+
+        def step():
+            state["n"] += 1
+            frac = state["n"] / steps
+            widget.set_opacity(start + (target - start) * frac)
+            if state["n"] >= steps:
+                self._anim.pop(widget, None)
+                return False
+            return True
+
+        if abs(start - target) > 0.01:
+            self._anim[widget] = GLib.timeout_add(interval, step)
+
+    def _refresh(self, animate=True):
         if not self.files:
-            for widget, _ in (self.prev, self.cur, self.next):
-                widget.get_child().clear()
+            for box, _ in (self.prev, self.cur, self.next):
+                box.get_child().clear()
             self.filename.set_text("No wallpapers yet - use “Add wallpaper…”")
             self.counter.set_text("")
             return
 
         self.index = self._wrap(self.index)
-        for box, img, idx in (
-            (self.prev[0], self.prev[1], self._wrap(self.index - 1)),
-            (self.cur[0], self.cur[1], self.index),
-            (self.next[0], self.next[1], self._wrap(self.index + 1)),
+        for box, img, idx, size, target in (
+            (self.prev[0], self.prev[1], self._wrap(self.index - 1), (SIDE_W, SIDE_H), SIDE_OPACITY),
+            (self.cur[0], self.cur[1], self.index, (CENTER_W, CENTER_H), 1.0),
+            (self.next[0], self.next[1], self._wrap(self.index + 1), (SIDE_W, SIDE_H), SIDE_OPACITY),
         ):
-            size = (SIDE_W, SIDE_H) if img is not self.cur[1] else (CENTER_W, CENTER_H)
-            pb = pixbuf(self.files[idx], *size)
+            pb = self._thumb(self.files[idx], *size)
             if pb:
                 img.set_from_pixbuf(pb)
             else:
                 img.clear()
+            if animate:
+                self._fade(box, target)
 
         self.filename.set_text(os.path.basename(self.files[self.index]))
         self.counter.set_text("%d / %d" % (self.index + 1, len(self.files)))
@@ -252,6 +300,7 @@ class Carousel(Gtk.Window):
         Gtk.main_quit()
 
     def on_add(self):
+        os.makedirs(WALL_DIR, exist_ok=True)
         dialog = Gtk.FileChooserDialog(
             title="Add wallpapers", transient_for=self,
             action=Gtk.FileChooserAction.OPEN,
@@ -260,22 +309,25 @@ class Carousel(Gtk.Window):
         dialog.set_select_multiple(True)
         filt = Gtk.FileFilter()
         filt.set_name("Images")
-        for pat in ("image/jpeg", "image/png", "image/webp"):
-            filt.add_mime_type(pat)
+        for mime in ("image/jpeg", "image/png", "image/webp"):
+            filt.add_mime_type(mime)
         dialog.add_filter(filt)
-        if os.path.isdir(WALL_DIR) and dialog.run() == Gtk.ResponseType.ACCEPT:
-            os.makedirs(WALL_DIR, exist_ok=True)
-            added = []
+        added = []
+        if dialog.run() == Gtk.ResponseType.ACCEPT:
             for path in dialog.get_filenames():
                 dest = os.path.join(WALL_DIR, os.path.basename(path))
                 if not os.path.exists(dest):
-                    os.link(path, dest)
+                    try:
+                        os.link(path, dest)          # same filesystem: instant
+                    except OSError:
+                        shutil.copy2(path, dest)     # anything else: copy
                 added.append(dest)
-            self.files = list_wallpapers()
-            if added:
-                self.index = self.files.index(added[0]) if added[0] in self.files else 0
         dialog.destroy()
-        self._refresh()
+        if added:
+            self.files = list_wallpapers()
+            if added[0] in self.files:
+                self.index = self.files.index(added[0])
+            self._refresh()
 
     def on_remove(self):
         if not self.confirm_remove:
@@ -290,7 +342,7 @@ class Carousel(Gtk.Window):
         self.remove.set_label("Remove all")
         self.files = list_wallpapers()
         self.index = 0
-        self._refresh()
+        self._refresh(animate=False)
 
     def _reset_confirm(self):
         self.confirm_remove = False

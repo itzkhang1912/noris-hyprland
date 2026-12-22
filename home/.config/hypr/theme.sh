@@ -29,8 +29,12 @@ add_entry="＋  Add wallpaper…"
 
 if [[ -z "$img" ]]; then
     # Visual carousel when available (plain run, no extra flags).
+    # If it fails, fall back to the text picker below.
     if [[ $apply -eq 1 && $sync_lock -eq 0 && -x "$script_dir/wallpaper-carousel.py" ]]; then
-        exec "$script_dir/wallpaper-carousel.py"
+        if "$script_dir/wallpaper-carousel.py"; then
+            exit 0
+        fi
+        notify-send "Wallpaper picker" "Carousel failed - using the text picker"
     fi
 
     mapfile -t imgs < <(

@@ -28,7 +28,9 @@ for arg in "$@"; do
     esac
 done
 
-add_entry="＋  Add wallpaper…"
+add_entry="＋  Add wallpaper"
+remove_current_entry="−  Remove current wallpaper"
+remove_all_entry="✕  Remove all wallpapers"
 
 if [[ -z "$img" ]]; then
     # Optional GTK carousel (theme.sh --carousel).
@@ -36,47 +38,76 @@ if [[ -z "$img" ]]; then
         exec "$script_dir/wallpaper-carousel.py"
     fi
 
-    mapfile -t imgs < <(
-        {
-            [[ -f "$HOME/wallpaper.jpg" ]] && echo "$HOME/wallpaper.jpg"
-            find "$HOME/wallpapers" "$HOME/Pictures" -maxdepth 2 -type f \
-                \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null
-        } | awk '!seen[$0]++'
-    )
-
-    if command -v rofi >/dev/null 2>&1; then
-        # Thumbnail grid - its own rofi UI (themes/wallpaper.rasi).
-        sel=$(
+    while :; do
+        mapfile -t imgs < <(
             {
-                printf '%s\0display\x1f%s\x1ficon\x1f%s\n' "$add_entry" "$add_entry" "list-add-symbolic"
-                for f in "${imgs[@]}"; do
-                    printf '%s\0display\x1f%s\x1ficon\x1f%s\n' "$f" "$(basename "$f")" "$f"
+                [[ -f "$HOME/wallpaper.jpg" ]] && echo "$HOME/wallpaper.jpg"
+                find "$HOME/wallpapers" "$HOME/Pictures" -maxdepth 2 -type f \
+                    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null
+            } | awk '!seen[$0]++'
+        )
+
+        if command -v rofi >/dev/null 2>&1; then
+            # Horizontal thumbnail strip - its own rofi UI (themes/wallpaper.rasi).
+            sel=$(
+                {
+                    printf '%s\0display\x1f%s\x1ficon\x1flist-add-symbolic\n' "$add_entry" "$add_entry"
+                    printf '%s\0display\x1f%s\x1ficon\x1fuser-trash-symbolic\n' "$remove_current_entry" "$remove_current_entry"
+                    printf '%s\0display\x1f%s\x1ficon\x1fedit-delete-symbolic\n' "$remove_all_entry" "$remove_all_entry"
+                    for f in "${imgs[@]}"; do
+                        printf '%s\0display\x1f%s\x1ficon\x1f%s\n' "$f" "$(basename "$f")" "$f"
+                    done
+                } | rofi -dmenu -show-icons -theme wallpaper -wayland-layer overlay
+            ) || exit 0
+        else
+            sel=$(printf '%s\n' "$add_entry" "$remove_current_entry" "$remove_all_entry" "${imgs[@]}" \
+                | ui_pick 'Theme' 10 60 0 'Pick a wallpaper…') || exit 0
+        fi
+
+        case "$sel" in
+            "$add_entry")
+                picked=$(python "$script_dir/pick-file.py") || continue
+                [[ -n "$picked" ]] || continue
+
+                mkdir -p "$HOME/wallpapers"
+                base=$(basename "$picked")
+                stem="${base%.*}"
+                ext="${base##*.}"
+                dest="$HOME/wallpapers/$base"
+                n=1
+                while [[ -e "$dest" ]] && ! cmp -s "$picked" "$dest"; do
+                    dest="$HOME/wallpapers/${stem}-${n}.${ext}"
+                    n=$((n + 1))
                 done
-            } | rofi -dmenu -show-icons -theme wallpaper -wayland-layer overlay
-        ) || exit 0
-    else
-        sel=$(printf '%s\n' "$add_entry" "${imgs[@]}" | ui_pick 'Theme' 10 60 0 'Pick a wallpaper…') || exit 0
-    fi
-
-    if [[ "$sel" == "$add_entry" ]]; then
-        picked=$(python "$script_dir/pick-file.py") || exit 0
-        [[ -n "$picked" ]] || exit 0
-
-        mkdir -p "$HOME/wallpapers"
-        base=$(basename "$picked")
-        stem="${base%.*}"
-        ext="${base##*.}"
-        dest="$HOME/wallpapers/$base"
-        n=1
-        while [[ -e "$dest" ]] && ! cmp -s "$picked" "$dest"; do
-            dest="$HOME/wallpapers/${stem}-${n}.${ext}"
-            n=$((n + 1))
-        done
-        [[ -e "$dest" ]] || cp -- "$picked" "$dest"
-        img="$dest"
-    else
-        img="$sel"
-    fi
+                [[ -e "$dest" ]] || cp -- "$picked" "$dest"
+                img="$dest"
+                break
+                ;;
+            "$remove_current_entry")
+                cur=$(cat "$HOME/.cache/current-wallpaper" 2>/dev/null || true)
+                if [[ -n "$cur" && -f "$cur" && "$cur" == "$HOME/wallpapers/"* ]]; then
+                    gio trash "$cur" && notify-send "Wallpaper" "Removed $(basename "$cur")"
+                else
+                    notify-send "Wallpaper" "Current wallpaper is not a file in ~/wallpapers"
+                fi
+                continue
+                ;;
+            "$remove_all_entry")
+                find "$HOME/wallpapers" -maxdepth 1 -type f \
+                    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+                    -exec gio trash {} + 2>/dev/null || true
+                notify-send "Wallpaper" "All wallpapers moved to trash"
+                continue
+                ;;
+            "")
+                exit 0
+                ;;
+            *)
+                img="$sel"
+                break
+                ;;
+        esac
+    done
 fi
 
 [[ -f "$img" ]] || { notify-send "Theme" "Not a file: $img"; exit 1; }
@@ -101,6 +132,7 @@ if (( apply )); then
             cp -f "$HOME/wallpaper.jpg" "$HOME/wallpapers/previous-$(date +%Y%m%d-%H%M%S).jpg"
         fi
         cp -f "$img" "$HOME/wallpaper.jpg"
+        printf '%s\n' "$img" > "$HOME/.cache/current-wallpaper"
     fi
 
     # Frosted header for the rofi launcher (blurred wallpaper).

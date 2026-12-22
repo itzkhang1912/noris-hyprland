@@ -61,8 +61,10 @@ def load_palette():
 
 def list_wallpapers():
     files = []
-    for ext in EXTS:
-        files.extend(glob.glob(os.path.join(WALL_DIR, ext)))
+    for root in (os.path.join(HOME, "wallpaper"), WALL_DIR,
+                 os.path.join(HOME, "Pictures")):
+        for ext in EXTS:
+            files.extend(glob.glob(os.path.join(root, ext)))
     files = sorted(set(files))
     if not files and os.path.exists(os.path.join(HOME, "wallpaper.jpg")):
         files = [os.path.join(HOME, "wallpaper.jpg")]
@@ -93,7 +95,6 @@ class Carousel(Gtk.Window):
         self.colors = load_palette()
         self.files = list_wallpapers()
         self.index = 0
-        self.confirm_remove = False
         self._cache = {}
         self._anim = {}
 
@@ -125,7 +126,6 @@ class Carousel(Gtk.Window):
         }
         #title { font-family: "Dancing Script"; font-size: 36px; color: %(text)s; }
         #counter { font-size: 12px; color: %(overlay0)s; }
-        #filename { font-size: 12px; color: %(overlay0)s; }
         button {
             background-color: %(surface0)s;
             color: %(text)s;
@@ -181,22 +181,22 @@ class Carousel(Gtk.Window):
         card.pack_start(row, False, False, 0)
 
         # footer
-        self.filename = Gtk.Label()
-        self.filename.set_name("filename")
-        card.pack_start(self.filename, False, False, 0)
-
         footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        add = Gtk.Button(label="Add wallpaper…")
+        add = Gtk.Button(label="Add")
         add.connect("clicked", self.on_add)
-        self.remove = Gtk.Button(label="Remove all")
-        self.remove.set_name("remove")
-        self.remove.connect("clicked", self.on_remove)
+        remove_current = Gtk.Button(label="Remove current")
+        remove_current.set_name("remove")
+        remove_current.connect("clicked", self.on_remove_current)
+        remove_all = Gtk.Button(label="Remove all")
+        remove_all.set_name("remove")
+        remove_all.connect("clicked", self.on_remove_all)
         apply_btn = Gtk.Button(label="Set wallpaper")
         apply_btn.connect("clicked", lambda *_: self.on_apply())
         hint = Gtk.Label(label="←/→ browse · Enter set · Esc close")
         hint.set_name("hint")
         footer.pack_start(add, False, False, 0)
-        footer.pack_start(self.remove, False, False, 0)
+        footer.pack_start(remove_current, False, False, 0)
+        footer.pack_start(remove_all, False, False, 0)
         footer.pack_start(hint, False, False, 0)
         footer.pack_end(apply_btn, False, False, 0)
         card.pack_start(footer, False, False, 0)
@@ -251,8 +251,7 @@ class Carousel(Gtk.Window):
         if not self.files:
             for box, _ in (self.prev, self.cur, self.next):
                 box.get_child().clear()
-            self.filename.set_text("No wallpapers yet - use “Add wallpaper…”")
-            self.counter.set_text("")
+            self.counter.set_text("No wallpapers - use Add")
             return
 
         self.index = self._wrap(self.index)
@@ -269,7 +268,6 @@ class Carousel(Gtk.Window):
             if animate:
                 self._fade(box, target)
 
-        self.filename.set_text(os.path.basename(self.files[self.index]))
         self.counter.set_text("%d / %d" % (self.index + 1, len(self.files)))
 
     # ------------------------------------------------------------ events
@@ -329,25 +327,49 @@ class Carousel(Gtk.Window):
                 self.index = self.files.index(added[0])
             self._refresh()
 
-    def on_remove(self):
-        if not self.confirm_remove:
-            self.confirm_remove = True
-            self.remove.set_label("Remove all? click again")
-            GLib.timeout_add(3000, self._reset_confirm)
-            return
-        for path in glob.glob(os.path.join(WALL_DIR, "*")):
-            if path.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-                subprocess.run(["gio", "trash", path], check=False)
-        self.confirm_remove = False
-        self.remove.set_label("Remove all")
+    def _current_wallpaper(self):
+        """The wallpaper last applied, as recorded by theme.sh."""
+        try:
+            path = open(os.path.join(HOME, ".cache/current-wallpaper")).read().strip()
+        except OSError:
+            return ""
+        return path if path.startswith(WALL_DIR + "/") and os.path.isfile(path) else ""
+
+    def _reload(self):
         self.files = list_wallpapers()
         self.index = 0
         self._refresh(animate=False)
 
-    def _reset_confirm(self):
-        self.confirm_remove = False
-        self.remove.set_label("Remove all")
-        return False
+    def on_remove_current(self):
+        current = self._current_wallpaper()
+        if current:
+            subprocess.run(["gio", "trash", current], check=False)
+        else:
+            notify = Gtk.MessageDialog(
+                transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
+                buttons=Gtk.ButtonsType.OK,
+                text="The current wallpaper is not a file in ~/wallpapers.")
+            notify.run()
+            notify.destroy()
+        self._reload()
+
+    def on_remove_all(self):
+        current = self._current_wallpaper()
+        dialog = Gtk.MessageDialog(
+            transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING,
+            buttons=Gtk.ButtonsType.OK_CANCEL,
+            text="Remove all wallpapers?")
+        dialog.format_secondary_text(
+            "Everything in ~/wallpapers goes to the trash"
+            + (" except the current one." if current else "."))
+        if dialog.run() == Gtk.ResponseType.OK:
+            for path in glob.glob(os.path.join(WALL_DIR, "*")):
+                if path == current:
+                    continue
+                if path.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    subprocess.run(["gio", "trash", path], check=False)
+        dialog.destroy()
+        self._reload()
 
 
 def acquire_lock():

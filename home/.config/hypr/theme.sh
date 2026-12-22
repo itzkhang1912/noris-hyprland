@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Pick a wallpaper, regenerate the palette and reload the themed parts.
 #
-#   theme.sh                    rofi thumbnail picker (desktop only)
-#   theme.sh --carousel         use the GTK carousel instead
+#   theme.sh                    GTK carousel picker (desktop only)
+#   theme.sh --rofi             use the rofi thumbnail grid instead
 #   theme.sh IMAGE              use IMAGE (desktop only)
 #   theme.sh --sync-lock        also update the lock screen wallpaper
 #   theme.sh IMAGE --no-apply   only regenerate colors
@@ -16,14 +16,14 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$script_dir/ui.sh"
 apply=1
 sync_lock=0
-carousel=0
+rofi_grid=0
 img=""
 
 for arg in "$@"; do
     case "$arg" in
         --no-apply)  apply=0 ;;
         --sync-lock) sync_lock=1 ;;
-        --carousel)  carousel=1 ;;
+        --rofi)      rofi_grid=1 ;;
         *)           img="$arg" ;;
     esac
 done
@@ -33,8 +33,8 @@ remove_current_entry="−  Remove current wallpaper"
 remove_all_entry="✕  Remove all wallpapers"
 
 if [[ -z "$img" ]]; then
-    # Optional GTK carousel (theme.sh --carousel).
-    if [[ $carousel -eq 1 && -x "$script_dir/wallpaper-carousel.py" ]]; then
+    # GTK carousel by default (theme.sh --rofi for the rofi grid).
+    if [[ $rofi_grid -eq 0 && -x "$script_dir/wallpaper-carousel.py" ]]; then
         exec "$script_dir/wallpaper-carousel.py"
     fi
 
@@ -115,7 +115,7 @@ fi
 [[ -f "$img" ]] || { notify-send "Theme" "Not a file: $img"; exit 1; }
 
 if command -v matugen >/dev/null 2>&1; then
-    matugen image "$img"
+    matugen image "$img" -t scheme-monochrome
 else
     # Fallback: only recolors Hyprland borders. Install matugen to theme
     # waybar, mako, foot, rofi, hyprlock and wlogout too.

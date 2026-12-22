@@ -18,6 +18,6 @@ hyprctl eval "hl.dispatch(hl.dsp.focus({ workspace = $next }))" >/dev/null 2>&1
 
 # Centered OSD (Hyprland's own notify is stuck in the top-right corner).
 printf 'Desktop %s\n' "$next" > "${XDG_CACHE_HOME:-$HOME/.cache}/desktop-osd.txt"
-if ! pkill -SIGUSR1 -x desktop-osd.py 2>/dev/null; then
+if ! pkill -SIGUSR1 -f '[d]esktop-osd\.py' 2>/dev/null; then
     ( setsid "$HOME/.config/hypr/desktop-osd.py" >/dev/null 2>&1 & )
 fi

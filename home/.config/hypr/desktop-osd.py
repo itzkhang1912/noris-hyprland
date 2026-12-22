@@ -20,7 +20,7 @@ from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
 
 TEXT_FILE = os.path.expanduser("~/.cache/desktop-osd.txt")
 LOCK = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "desktop-osd.lock")
-SHOW_MS = 900
+SHOW_MS = 1100
 
 CSS = b"""
 window { background-color: transparent; }

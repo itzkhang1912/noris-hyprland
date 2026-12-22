@@ -66,8 +66,6 @@ The installer still understands other distro names if you add
   seeded to `~/wallpaper.jpg`). `Super+Shift+T` picks another one.
 - Install the fonts if your distro doesn't have them: JetBrains Mono Nerd Font
   and Dancing Script.
-- Lock screen avatar: `~/.face.icon` (install.sh seeds a generic one if you
-  don't have your own image).
 - Login screen: `sudo system/install-hyprlogin.sh` switches greetd to
   hyprlogin and installs the generated theme (it backs up the old config).
 - Optional: `system/logind-lid.conf` if you don't want the laptop to suspend

@@ -71,6 +71,14 @@ if [ -e /etc/hyprlogin/hyprlogin.conf ]; then
 fi
 install -Dm644 "$theme" /etc/hyprlogin/hyprlogin.conf
 
+if [ -f "$home/.config/greetd/background.jpg" ]; then
+    if [ -e /etc/greetd/background.jpg ]; then
+        cp -a /etc/greetd/background.jpg "/etc/greetd/background.jpg.bak-$stamp"
+    fi
+    install -Dm644 "$home/.config/greetd/background.jpg" /etc/greetd/background.jpg
+    echo "synced the login wallpaper"
+fi
+
 echo
 echo "Done. Reboot to log in through hyprlogin."
 echo "Fallback: sudo cp $conf.bak-$stamp $conf && reboot"

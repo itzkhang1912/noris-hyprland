@@ -28,6 +28,11 @@ done
 add_entry="＋  Add wallpaper…"
 
 if [[ -z "$img" ]]; then
+    # Visual carousel when available (plain run, no extra flags).
+    if [[ $apply -eq 1 && $sync_lock -eq 0 && -x "$script_dir/wallpaper-carousel.py" ]]; then
+        exec "$script_dir/wallpaper-carousel.py"
+    fi
+
     mapfile -t imgs < <(
         {
             [[ -f "$HOME/wallpaper.jpg" ]] && echo "$HOME/wallpaper.jpg"
@@ -116,12 +121,12 @@ if (( apply )); then
         fi
     fi
 
-    # The login screen reads /etc/greetd/regreet.css - tell the user when it
-    # no longer matches the freshly generated palette.
-    if [[ -r /etc/greetd/regreet.css ]] \
-        && ! cmp -s "$HOME/.config/greetd/regreet.css" /etc/greetd/regreet.css; then
+    # The login screen reads /etc/hyprlogin/hyprlogin.conf - tell the user
+    # when it no longer matches the freshly generated palette.
+    if [[ -r /etc/hyprlogin/hyprlogin.conf ]] \
+        && ! cmp -s "$HOME/.config/hyprlogin/hyprlogin.conf" /etc/hyprlogin/hyprlogin.conf; then
         notify-send -i dialog-information "Login screen" \
-            "Palette changed - run: sudo ~/dotfiles/system/install-greeter-theme.sh"
+            "Palette changed - run: sudo ~/dotfiles/system/install-hyprlogin.sh"
     fi
 
     notify-send -i "$HOME/wallpaper.jpg" "Theme updated" "$(basename "$img")"

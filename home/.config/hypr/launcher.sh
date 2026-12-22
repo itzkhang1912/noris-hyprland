@@ -12,7 +12,6 @@ theme=sidebar
 [ "$layout" = top ] && theme=sidebar-top
 # Single-purpose modes get their own simple UI.
 [ "$mode" = run ] && theme=finder
-[ "$mode" = window ] && theme=window
 
 if command -v rofi >/dev/null 2>&1; then
     args=(-show "$mode" -theme "$theme" -wayland-layer overlay)

@@ -17,7 +17,7 @@ hl.bind("Super_L", hl.dsp.exec_cmd("pkill -x rofi || " .. vars.launcher), { rele
 
 -- Window switching: Super+Tab asks the rofi UI, Alt+Tab just cycles + shows
 -- the current desktop number.
-hl.bind(mm .. " + Tab", hl.dsp.exec_cmd(vars.launcher .. " window"))
+hl.bind(mm .. " + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-carousel.py"))
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/alt-tab.sh"), { repeating = true })
 hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.launcher .. " keys"))
 
@@ -28,7 +28,7 @@ hl.bind(mm .. " + space", hl.dsp.exec_cmd("fcitx5-remote -t"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("resources"))
 
 -- Window management
-hl.bind(mm .. " + W",        hl.dsp.window.close())
+hl.bind(mm .. " + Q",        hl.dsp.window.close())
 hl.bind(mm .. " + F",        hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mm .. " + F11",      hl.dsp.window.fullscreen(0))
 hl.bind(mm .. " + J",        hl.dsp.layout("togglesplit")) -- dwindle only

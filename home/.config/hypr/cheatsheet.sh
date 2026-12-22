@@ -15,7 +15,7 @@ SUPER + A                App launcher (sidebar)
 TAP Super                Toggle the launcher
 SUPER + /                This cheatsheet
 ── Windows ──────────────────────────
-SUPER + W                Close window
+SUPER + Q                Close window
 SUPER + F                Toggle floating
 SUPER + J                Toggle split (dwindle)
 SUPER + F11              Fullscreen

@@ -4,7 +4,7 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/hypridle
+ExecStart=%h/.config/hypr/hypridle-run.sh
 Restart=on-failure
 RestartSec=2
 

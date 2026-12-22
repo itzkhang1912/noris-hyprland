@@ -1,0 +1,12 @@
+[Unit]
+Description=Battery guard (threshold popups, power saver, shutdown)
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.config/hypr/battery-guard.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Pick a wallpaper, regenerate the palette and reload the themed parts.
 #
-#   theme.sh                    rofi picker (desktop only)
+#   theme.sh                    rofi thumbnail picker (desktop only)
+#   theme.sh --carousel         use the GTK carousel instead
 #   theme.sh IMAGE              use IMAGE (desktop only)
 #   theme.sh --sync-lock        also update the lock screen wallpaper
 #   theme.sh IMAGE --no-apply   only regenerate colors
@@ -15,12 +16,14 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$script_dir/ui.sh"
 apply=1
 sync_lock=0
+carousel=0
 img=""
 
 for arg in "$@"; do
     case "$arg" in
         --no-apply)  apply=0 ;;
         --sync-lock) sync_lock=1 ;;
+        --carousel)  carousel=1 ;;
         *)           img="$arg" ;;
     esac
 done
@@ -28,13 +31,9 @@ done
 add_entry="＋  Add wallpaper…"
 
 if [[ -z "$img" ]]; then
-    # Visual carousel when available (plain run, no extra flags).
-    # If it fails, fall back to the text picker below.
-    if [[ $apply -eq 1 && $sync_lock -eq 0 && -x "$script_dir/wallpaper-carousel.py" ]]; then
-        if "$script_dir/wallpaper-carousel.py"; then
-            exit 0
-        fi
-        notify-send "Wallpaper picker" "Carousel failed - using the text picker"
+    # Optional GTK carousel (theme.sh --carousel).
+    if [[ $carousel -eq 1 && -x "$script_dir/wallpaper-carousel.py" ]]; then
+        exec "$script_dir/wallpaper-carousel.py"
     fi
 
     mapfile -t imgs < <(
@@ -44,7 +43,20 @@ if [[ -z "$img" ]]; then
                 \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null
         } | awk '!seen[$0]++'
     )
-    sel=$(printf '%s\n' "$add_entry" "${imgs[@]}" | ui_pick 'Theme' 10 60 0 'Pick a wallpaper…') || exit 0
+
+    if command -v rofi >/dev/null 2>&1; then
+        # Thumbnail grid - its own rofi UI (themes/wallpaper.rasi).
+        sel=$(
+            {
+                printf '%s\0display\x1f%s\x1ficon\x1f%s\n' "$add_entry" "$add_entry" "list-add-symbolic"
+                for f in "${imgs[@]}"; do
+                    printf '%s\0display\x1f%s\x1ficon\x1f%s\n' "$f" "$(basename "$f")" "$f"
+                done
+            } | rofi -dmenu -show-icons -theme wallpaper -wayland-layer overlay
+        ) || exit 0
+    else
+        sel=$(printf '%s\n' "$add_entry" "${imgs[@]}" | ui_pick 'Theme' 10 60 0 'Pick a wallpaper…') || exit 0
+    fi
 
     if [[ "$sel" == "$add_entry" ]]; then
         picked=$(python "$script_dir/pick-file.py") || exit 0

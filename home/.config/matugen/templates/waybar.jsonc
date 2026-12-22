@@ -181,6 +181,7 @@
             "default": ["󰕿", "󰖀", "󰕾"]
         },
         "on-click": "pavucontrol",
+        "on-click-middle": "/home/khang/.config/hypr/osd.sh volume-mute",
         "on-scroll-up": "/home/khang/.config/hypr/osd.sh volume-up",
         "on-scroll-down": "/home/khang/.config/hypr/osd.sh volume-down"
     },

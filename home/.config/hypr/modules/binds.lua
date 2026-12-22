@@ -14,6 +14,11 @@ hl.bind(mm .. " + A", hl.dsp.exec_cmd(vars.launcher))
 -- Tap Super alone to toggle the launcher. Release bind: SUPER + <key> combos
 -- still work normally. pkill -x so it never matches power-profiles-daemon.
 hl.bind("Super_L", hl.dsp.exec_cmd("pkill -x rofi || " .. vars.launcher), { release = true })
+
+-- Window switching: Super+Tab asks the rofi UI, Alt+Tab just cycles + shows
+-- the current desktop number.
+hl.bind(mm .. " + Tab", hl.dsp.exec_cmd(vars.launcher .. " window"))
+hl.bind("ALT + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/alt-tab.sh"), { repeating = true })
 hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.launcher .. " keys"))
 
 -- Toggle input method (English <-> Vietnamese) globally, like Win+Space

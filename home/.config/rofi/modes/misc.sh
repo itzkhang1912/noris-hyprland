@@ -103,8 +103,7 @@ misc_menu() {
         "\uf108  System info" \
         "\uf028  Volume mixer" \
         "\uf0ae  Task manager" \
-        "\uf2d0  Window switcher" \
-        "\uf07b  File finder" \
+            "\uf07b  File finder" \
         "\uf120  Run command" \
         "\uf1fb  Color picker" \
         "\uf030  Screenshot" \
@@ -162,18 +161,6 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
             ;;
         *"Return")
             misc_menu
-            ;;
-        *"Window switcher")
-            hyprctl clients -j | python3 -c '
-import json, sys
-wins = sorted(json.load(sys.stdin), key=lambda c: (c.get("workspace", {}).get("id", 0), c.get("class", "")))
-for i, c in enumerate(wins, 1):
-    title = c.get("title") or c.get("initialTitle") or "?"
-    if len(title) > 64:
-        title = title[:63] + "…"
-    print("  %2d  %-14s %s\0info\x1f%s" % (i, c.get("class", "?"), title, c.get("address", "")))
-print("  Return")
-'
             ;;
         *"Run command")
             ( sleep 0.25; setsid "$launcher" run >/dev/null 2>&1 & )

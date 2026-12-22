@@ -10,8 +10,9 @@ cache="${XDG_CACHE_HOME:-$HOME/.cache}/rofi-layout"
 layout=$(cat "$cache" 2>/dev/null || echo side)
 theme=sidebar
 [ "$layout" = top ] && theme=sidebar-top
-# The run prompt is a single search field: use the finder layout.
+# Single-purpose modes get their own simple UI.
 [ "$mode" = run ] && theme=finder
+[ "$mode" = window ] && theme=window
 
 if command -v rofi >/dev/null 2>&1; then
     args=(-show "$mode" -theme "$theme" -wayland-layer overlay)

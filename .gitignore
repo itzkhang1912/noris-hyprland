@@ -16,8 +16,9 @@
 *.docx
 *.zip
 
-# default wallpaper set (curated, small)
+# default wallpaper set and avatar (curated, small)
 !home/wallpaper/*.jpg
+!home/.config/hypr/assets/avatar-default.png
 
 # generated / backup
 background-blur.jpg

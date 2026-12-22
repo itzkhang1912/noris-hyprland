@@ -388,6 +388,12 @@ patch_vars
 if ((!DRY)); then
     find "$HOME/.config/hypr" "$HOME/.config/gtklock" "$HOME/.config/greetd" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 
+    # Lock screen avatar (hyprlock reads ~/.face.icon): seed a generic one.
+    if [[ ! -f "$HOME/.face.icon" && -f "$HOME/.config/hypr/assets/avatar-default.png" ]]; then
+        cp "$HOME/.config/hypr/assets/avatar-default.png" "$HOME/.face.icon"
+        log "created  .face.icon (default avatar)"
+    fi
+
     # Default wallpaper set (shipped in home/wallpaper): w1 is the default.
     if [[ ! -f "$HOME/wallpaper.jpg" && -f "$HOME/wallpaper/w1.jpg" ]]; then
         cp "$HOME/wallpaper/w1.jpg" "$HOME/wallpaper.jpg"

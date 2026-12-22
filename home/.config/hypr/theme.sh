@@ -125,17 +125,20 @@ fi
 if (( apply )); then
     lock="$HOME/wallpaper-lock.jpg"
 
-    # Never lose the wallpaper we're replacing.
-    if [[ -f "$HOME/wallpaper.jpg" ]] \
-        && [[ "$(readlink -f "$img")" != "$(readlink -f "$HOME/wallpaper.jpg")" ]]; then
-        mkdir -p "$HOME/wallpapers"
-        h=$(sha256sum "$HOME/wallpaper.jpg" | cut -d' ' -f1)
-        if ! find "$HOME/wallpapers" -maxdepth 1 -type f -exec sha256sum {} + 2>/dev/null | grep -q "^$h"; then
-            cp -f "$HOME/wallpaper.jpg" "$HOME/wallpapers/previous-$(date +%Y%m%d-%H%M%S).jpg"
+    # Archive the wallpaper we're replacing - but only if an identical file
+    # is not still around in one of the wallpaper folders.
+    cur_wall="$HOME/wallpaper.jpg"
+    if [[ -f "$cur_wall" ]] \
+        && [[ "$(readlink -f "$img")" != "$(readlink -f "$cur_wall")" ]]; then
+        h=$(sha256sum "$cur_wall" | cut -d' ' -f1)
+        if ! find "$HOME/wallpaper" "$HOME/wallpapers" -maxdepth 1 -type f \
+                -exec sha256sum {} + 2>/dev/null | grep -q "^$h"; then
+            mkdir -p "$HOME/wallpapers"
+            cp -f "$cur_wall" "$HOME/wallpapers/previous-$(date +%Y%m%d-%H%M%S).jpg"
         fi
-        cp -f "$img" "$HOME/wallpaper.jpg"
-        printf '%s\n' "$img" > "$HOME/.cache/current-wallpaper"
+        cp -f "$img" "$cur_wall"
     fi
+    printf '%s\n' "$img" > "$HOME/.cache/current-wallpaper"
 
     # Frosted header for the rofi launcher (blurred wallpaper).
     if command -v magick >/dev/null 2>&1; then

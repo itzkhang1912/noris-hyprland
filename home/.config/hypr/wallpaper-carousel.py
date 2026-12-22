@@ -33,6 +33,8 @@ PALETTE = os.path.join(HOME, ".config/rofi/themes/palette.rasi")
 LOCK = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "wallpaper-carousel.lock")
 EXTS = ("*.jpg", "*.jpeg", "*.png", "*.webp")
 
+COLLECTIONS = (os.path.join(HOME, "wallpaper"), WALL_DIR)
+
 CENTER_W, CENTER_H = 480, 270
 SIDE_W, SIDE_H = 220, 124
 SIDE_OPACITY = 0.45
@@ -333,7 +335,9 @@ class Carousel(Gtk.Window):
             path = open(os.path.join(HOME, ".cache/current-wallpaper")).read().strip()
         except OSError:
             return ""
-        return path if path.startswith(WALL_DIR + "/") and os.path.isfile(path) else ""
+        if not os.path.isfile(path):
+            return ""
+        return path if any(path.startswith(d + "/") for d in COLLECTIONS) else ""
 
     def _reload(self):
         self.files = list_wallpapers()
@@ -348,7 +352,7 @@ class Carousel(Gtk.Window):
             notify = Gtk.MessageDialog(
                 transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
                 buttons=Gtk.ButtonsType.OK,
-                text="The current wallpaper is not a file in ~/wallpapers.")
+                text="The current wallpaper is not a file in ~/wallpaper or ~/wallpapers.")
             notify.run()
             notify.destroy()
         self._reload()
@@ -360,14 +364,15 @@ class Carousel(Gtk.Window):
             buttons=Gtk.ButtonsType.OK_CANCEL,
             text="Remove all wallpapers?")
         dialog.format_secondary_text(
-            "Everything in ~/wallpapers goes to the trash"
+            "Every wallpaper in ~/wallpaper and ~/wallpapers goes to the trash"
             + (" except the current one." if current else "."))
         if dialog.run() == Gtk.ResponseType.OK:
-            for path in glob.glob(os.path.join(WALL_DIR, "*")):
-                if path == current:
-                    continue
-                if path.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-                    subprocess.run(["gio", "trash", path], check=False)
+            for root in COLLECTIONS:
+                for path in glob.glob(os.path.join(root, "*")):
+                    if path == current:
+                        continue
+                    if path.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                        subprocess.run(["gio", "trash", path], check=False)
         dialog.destroy()
         self._reload()
 

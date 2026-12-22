@@ -16,6 +16,7 @@
         "hyprland/window"
     ],
     "modules-right": [
+        "mpris",
         "clock",
         "group/expandable"
     ],
@@ -108,6 +109,21 @@
         "icon-size": 16,
         "spacing": 6
     },
+    "mpris": {
+        "format": "{status_icon} {dynamic}",
+        "format-paused": "{status_icon} <i>{dynamic}</i>",
+        "format-stopped": "",
+        "dynamic-len": 35,
+        "status-icons": {
+            "playing": "\uf04b",
+            "paused": "\uf04c",
+            "stopped": "\uf04d"
+        },
+        "on-click": "playerctl play-pause",
+        "on-click-right": "playerctl next",
+        "on-scroll-up": "playerctl previous",
+        "on-scroll-down": "playerctl next"
+    },
     "clock": {
         "interval": 30,
         "format": "{:%H:%M · %a %d %b %Y}",
@@ -117,10 +133,10 @@
             "mode-mon-col": 3,
             "weeks-pos": "right",
             "format": {
-                "months": "<span color='#ffffff'><b>{}</b></span>",
-                "days": "<span color='#e2e2e2'>{}</span>",
-                "weeks": "<span color='#919191'><b>W{}</b></span>",
-                "weekdays": "<span color='#e2e2e2'><b>{}</b></span>",
+                "months": "<span color='#a8c8ff'><b>{}</b></span>",
+                "days": "<span color='#e1e2e9'>{}</span>",
+                "weeks": "<span color='#8e9099'><b>W{}</b></span>",
+                "weekdays": "<span color='#dbbce1'><b>{}</b></span>",
                 "today": "<span color='#ffb4ab'><b><u>{}</u></b></span>"
             }
         },

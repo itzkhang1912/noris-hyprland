@@ -115,7 +115,15 @@ fi
 [[ -f "$img" ]] || { notify-send "Theme" "Not a file: $img"; exit 1; }
 
 if command -v matugen >/dev/null 2>&1; then
-    matugen image "$img"
+    # Neutral (black & white) wallpapers get a white/gray palette,
+    # colourful ones keep their own hue.
+    neutral=$(magick "$img" -colorspace HSL -channel G -separate +channel \
+        -format "%[fx:mean<0.1?1:0]" info: 2>/dev/null || echo 0)
+    if [[ "$neutral" = 1 ]]; then
+        matugen image "$img" -t scheme-monochrome
+    else
+        matugen image "$img" -t scheme-tonal-spot
+    fi
 else
     # Fallback: only recolors Hyprland borders. Install matugen to theme
     # waybar, mako, foot, rofi, hyprlock and wlogout too.

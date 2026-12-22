@@ -16,6 +16,9 @@
 *.docx
 *.zip
 
+# default wallpaper set (curated, small)
+!home/wallpaper/*.jpg
+
 # generated / backup
 background-blur.jpg
 preview.jpg

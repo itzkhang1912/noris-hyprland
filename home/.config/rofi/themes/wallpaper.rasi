@@ -38,7 +38,6 @@ inputbar {
 }
 
 listview {
-    layout:            horizontal;
     columns:           5;
     fixed-columns:     true;
     lines:             2;

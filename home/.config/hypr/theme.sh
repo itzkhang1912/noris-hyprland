@@ -40,12 +40,14 @@ if [[ -z "$img" ]]; then
 
     while :; do
         mapfile -t imgs < <(
-            {
-                [[ -f "$HOME/wallpaper.jpg" ]] && echo "$HOME/wallpaper.jpg"
-                find "$HOME/wallpapers" "$HOME/Pictures" -maxdepth 2 -type f \
-                    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null
-            } | awk '!seen[$0]++'
+            find "$HOME/wallpaper" "$HOME/wallpapers" "$HOME/Pictures" -maxdepth 2 -type f \
+                \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null \
+                | sort -u
         )
+        # Nothing yet? Offer the currently applied wallpaper.
+        if [[ ${#imgs[@]} -eq 0 && -f "$HOME/wallpaper.jpg" ]]; then
+            imgs=("$HOME/wallpaper.jpg")
+        fi
 
         if command -v rofi >/dev/null 2>&1; then
             # Horizontal thumbnail strip - its own rofi UI (themes/wallpaper.rasi).

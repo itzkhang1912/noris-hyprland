@@ -388,6 +388,11 @@ patch_vars
 if ((!DRY)); then
     find "$HOME/.config/hypr" "$HOME/.config/gtklock" "$HOME/.config/greetd" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 
+    # Default wallpaper set (shipped in home/wallpaper): w1 is the default.
+    if [[ ! -f "$HOME/wallpaper.jpg" && -f "$HOME/wallpaper/w1.jpg" ]]; then
+        cp "$HOME/wallpaper/w1.jpg" "$HOME/wallpaper.jpg"
+        log "created  wallpaper.jpg (default: wallpaper/w1.jpg)"
+    fi
     if [[ -f "$HOME/wallpaper.jpg" && ! -f "$HOME/wallpaper-lock.jpg" ]]; then
         cp "$HOME/wallpaper.jpg" "$HOME/wallpaper-lock.jpg"
         log "created  wallpaper-lock.jpg"

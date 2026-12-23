@@ -107,5 +107,8 @@ base|hyprlogin||Hyprlogin greeter
 base|libnotify||libnotify (notify-send)
 base|python||Python (carousel/OSD scripts)
 base|python-gobject||PyGObject
-base|earlyoom||earlyoom
-base|zram-generator||zram-generator
+# optional low-RAM extras - uncomment on 8 GB or less:
+#base|earlyoom||earlyoom
+#base|zram-generator||zram-generator (compressed swap)
+base|xwayland-satellite||Xwayland for ONLYOFFICE
+base|intel-media-driver||Intel VA-API driver

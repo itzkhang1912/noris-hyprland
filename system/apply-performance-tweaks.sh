@@ -16,6 +16,14 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
+# ---- tweakables (defaults suit a 4 GB laptop) ---------------------------
+ZRAM_PERCENT=75        # % of RAM used as compressed swap
+ZRAM_MAX_MB=4096       # hard cap regardless of RAM
+EARLYOOM_MIN_AVAIL=10  # act when less than this % of memory is available
+EARLYOOM_MIN_SWAP=10   # ...or less than this % of swap
+# On a 16 GB+ machine you can skip this script entirely, or lower
+# ZRAM_PERCENT (e.g. 50) and raise the earlyoom thresholds.
+
 stamp=$(date +%Y%m%d-%H%M%S)
 with_boot=0
 [ "${1:-}" = "--with-boot" ] && with_boot=1
@@ -27,14 +35,14 @@ backup() {
     fi
 }
 
-echo "== 1. zram: 75% of RAM (max 4 GiB), zstd =="
+echo "== 1. zram: ${ZRAM_PERCENT}% of RAM (max ${ZRAM_MAX_MB} MiB), zstd =="
 conf=/etc/systemd/zram-generator.conf
 backup "$conf"
 mkdir -p "$(dirname "$conf")"
-cat > "$conf" <<'EOF'
+cat > "$conf" <<EOF
 [zram0]
 compression-algorithm = zstd
-zram-size = min(ram * 3 / 4, 4096)
+zram-size = min(ram * $ZRAM_PERCENT / 100, $ZRAM_MAX_MB)
 EOF
 swap_used_kb=$(awk '/^SwapTotal:/{t=$2} /^SwapFree:/{f=$2} END{print t-f}' /proc/meminfo)
 if [ "${swap_used_kb:-0}" -gt 200000 ]; then
@@ -63,8 +71,9 @@ echo "== 3. earlyoom: never kill the session, prefer the biggest hog =="
 earlyoom_file=/etc/default/earlyoom
 backup "$earlyoom_file"
 sed -i 's/^EARLYOOM_ARGS=/# EARLYOOM_ARGS=/' "$earlyoom_file"
-cat >> "$earlyoom_file" <<'EOF'
-EARLYOOM_ARGS="-r 3600 -n --avoid '(^|/)(init|systemd|Xorg|sshd|Hyprland|fcitx5)$'"
+avoid="(^|/)(init|systemd|Xorg|sshd|Hyprland|fcitx5)\$"
+cat >> "$earlyoom_file" <<EOF
+EARLYOOM_ARGS="-r 3600 -n -m $EARLYOOM_MIN_AVAIL -s $EARLYOOM_MIN_SWAP --avoid '$avoid'"
 EOF
 systemctl restart earlyoom
 systemctl is-active earlyoom

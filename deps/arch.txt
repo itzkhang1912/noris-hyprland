@@ -111,4 +111,6 @@ base|python-gobject||PyGObject
 #base|earlyoom||earlyoom
 #base|zram-generator||zram-generator (compressed swap)
 base|xwayland-satellite||Xwayland for ONLYOFFICE
-base|intel-media-driver||Intel VA-API driver
+# Hardware video decode (pick yours):
+# Intel iGPU -> intel-media-driver · AMD -> mesa (already listed) · NVIDIA -> nvidia-vaapi-driver (AUR)
+#base|intel-media-driver||Intel VA-API driver

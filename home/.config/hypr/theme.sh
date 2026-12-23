@@ -172,8 +172,14 @@ if (( apply )); then
     # when it no longer matches the freshly generated palette.
     if [[ -r /etc/hyprlogin/hyprlogin.conf ]] \
         && ! cmp -s "$HOME/.config/hyprlogin/hyprlogin.conf" /etc/hyprlogin/hyprlogin.conf; then
-        notify-send -i dialog-information "Login screen" \
-            "Palette changed - run: sudo ~/dotfiles/system/install-hyprlogin.sh"
+        (
+            action=$(notify-send -t 5000 -i dialog-information -A "copy=Copy command" \
+                "Login screen" "Palette changed - click to copy the install command") || action=""
+            if [[ "$action" = copy ]]; then
+                printf 'sudo %s/dotfiles/system/install-hyprlogin.sh' "$HOME" | wl-copy
+                notify-send -t 1500 -a Clipboard "Command copied" "Paste it in a terminal"
+            fi
+        ) &
     fi
 
     notify-send -i "$HOME/wallpaper.jpg" "Theme updated" "$(basename "$img")"

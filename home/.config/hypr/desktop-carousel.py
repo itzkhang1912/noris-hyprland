@@ -78,6 +78,7 @@ class DesktopCarousel(Gtk.Window):
         self.colors = load_palette()
         self.desktops = desktops()
         self.index = 0
+        self._card_index = {}
         try:
             active = int(hyprctl("activeworkspace", "-j").split('"id":')[1].split(",")[0])
             for i, d in enumerate(self.desktops):
@@ -185,35 +186,55 @@ class DesktopCarousel(Gtk.Window):
             inner.pack_start(widget, False, False, 0)
         box.add(inner)
         box.set_opacity(opacity)
-        if delta:
-            box.connect("button-press-event", self.on_click, delta)
+        box.connect("button-press-event", self.on_card_click)
         return box, (num, count, titles, inner)
 
     def _wrap(self, i):
         return i % len(self.desktops)
 
     def _refresh(self, animate=True):
+        n = len(self.desktops)
         self.index = self._wrap(self.index)
-        for box, (num, count, titles, inner), idx, target in (
-            (self.prev[0], self.prev[1], self._wrap(self.index - 1), SIDE_OPACITY),
-            (self.cur[0], self.cur[1], self.index, 1.0),
-            (self.next[0], self.next[1], self._wrap(self.index + 1), SIDE_OPACITY),
-        ):
+
+        if n == 1:
+            layout = [(self.cur, 0, (CENTER_W, CENTER_H), 1.0)]
+            self.prev[0].hide()
+            self.next[0].hide()
+            self.cur[0].show()
+        elif n == 2:
+            # Both desktops, lowest on the left, same size.
+            layout = [(self.cur, 0, (300, 230), 1.0), (self.next, 1, (300, 230), 1.0)]
+            self.prev[0].hide()
+            self.cur[0].show()
+            self.next[0].show()
+        else:
+            layout = [
+                (self.prev, self._wrap(self.index - 1), (SIDE_W, SIDE_H), SIDE_OPACITY),
+                (self.cur, self.index, (CENTER_W, CENTER_H), 1.0),
+                (self.next, self._wrap(self.index + 1), (SIDE_W, SIDE_H), SIDE_OPACITY),
+            ]
+            for entry in (self.prev, self.cur, self.next):
+                entry[0].show()
+
+        for box, idx, (w, h), target in layout:
+            num, count, titles, inner = box[1]
             d = self.desktops[idx]
+            inner.set_size_request(w, h)
             ctx = inner.get_style_context()
             if idx == self.index:
                 ctx.add_class("current")
             else:
                 ctx.remove_class("current")
             num.set_text(str(d["id"]))
-            n = len(d["windows"])
-            count.set_text("%d window%s" % (n, "" if n == 1 else "s"))
+            cnt = len(d["windows"])
+            count.set_text("%d window%s" % (cnt, "" if cnt == 1 else "s"))
             limit = MAX_TITLES if idx == self.index else 3
             titles.set_text("\n".join(
                 (t if len(t) <= 30 else t[:29] + "…") for t in d["windows"][:limit])
                 or "empty")
+            self._card_index[box[0]] = idx
             if animate:
-                self._fade(box, target)
+                self._fade(box[0], target)
 
     _anim = {}
 
@@ -247,11 +268,12 @@ class DesktopCarousel(Gtk.Window):
             Gtk.main_quit()
         return True
 
-    def on_click(self, _box, _event, delta):
-        if delta == 0:
+    def on_card_click(self, box, _event):
+        idx = self._card_index.get(box, self.index)
+        if idx == self.index:
             self.switch()
         else:
-            self.index += delta
+            self.index = idx
             self._refresh()
         return True
 

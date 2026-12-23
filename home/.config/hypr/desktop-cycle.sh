@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Desktop navigation with a mako popup.
-#   desktop-cycle.sh [next|prev]   cycle all existing desktops (wraps)
+#   desktop-cycle.sh [next|prev] [all|active]
+#                                  cycle desktops (wraps). all = every existing
+#                                  desktop, active = only those with windows
 #   desktop-cycle.sh go N          jump to desktop N (max 20)
 #
 # Bound to Alt+Tab (next), Super+Ctrl+Right/Left (next/prev) and Super+1..0.
@@ -38,8 +40,13 @@ if [ "$action" = go ]; then
     exit 0
 fi
 
+scope=${2:-all}
 mapfile -t ws < <({
-    hyprctl workspaces | awk '/^workspace / && $2 > 0 {print $2}'
+    if [ "$scope" = active ]; then
+        hyprctl workspaces | awk '/^workspace /{id=$2} /windows:/{if ($2 > 0 && id > 0) print id}'
+    else
+        hyprctl workspaces | awk '/^workspace / && $2 > 0 {print $2}'
+    fi
     printf '%s\n' "${cur:-}"
 } | grep -E '^[0-9]+$' | sort -nu)
 [ "${#ws[@]}" -gt 0 ] || exit 0

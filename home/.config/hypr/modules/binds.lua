@@ -18,7 +18,7 @@ hl.bind("Super_L", hl.dsp.exec_cmd("pkill -x rofi || " .. vars.launcher), { rele
 -- Window switching: Super+Tab asks the rofi UI, Alt+Tab just cycles + shows
 -- the current desktop number.
 hl.bind(mm .. " + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-carousel.py"))
-hl.bind("ALT + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-cycle.sh next"), { repeating = true })
+hl.bind("ALT + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-cycle.sh next active"), { repeating = true })
 hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.launcher .. " keys"))
 
 -- Toggle input method (English <-> Vietnamese) globally, like Win+Space

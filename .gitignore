@@ -40,4 +40,6 @@ id_ed25519*
 
 # vcs / caches
 .cache/
+__pycache__/
+*.pyc
 .git/

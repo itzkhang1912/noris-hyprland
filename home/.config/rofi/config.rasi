@@ -1,5 +1,5 @@
 configuration {
-    modi: "drun,run,window";
+    modi: "drun,run";
     font: "JetBrainsMono Nerd Font 11";
     show-icons: true;
     icon-theme: "Adwaita";

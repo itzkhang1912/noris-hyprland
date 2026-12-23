@@ -20,7 +20,6 @@ themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
 │   │   ├── greetd/        # greeter wallpaper + config
 │   │   ├── gtklock/       # alternative locker
 │   │   ├── wlogout/       # power menu
-│   │   ├── ironbar/       # alternative bar
 │   │   ├── gtk-3.0/ gtk-4.0/ qt6ct/   # colour overrides for GTK/Qt apps
 │   │   ├── fastfetch/
 │   │   └── starship.toml

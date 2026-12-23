@@ -102,3 +102,10 @@ base|playerctl||playerctl
 base|pavucontrol||pavucontrol
 base|gtklock||gtklock
 base|rofi||Rofi
+base|greetd||greetd (login manager)
+base|hyprlogin||Hyprlogin greeter
+base|libnotify||libnotify (notify-send)
+base|python||Python (carousel/OSD scripts)
+base|python-gobject||PyGObject
+base|earlyoom||earlyoom
+base|zram-generator||zram-generator

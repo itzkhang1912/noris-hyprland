@@ -75,8 +75,8 @@ for i = 1, 10 do
 end
 
 -- Next/previous workspace
-hl.bind(mm .. " + CTRL + left",  hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-cycle.sh prev"))
-hl.bind(mm .. " + CTRL + right", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-cycle.sh next"))
+hl.bind(mm .. " + CTRL + left",  hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-nav.sh prev"))
+hl.bind(mm .. " + CTRL + right", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-nav.sh next"))
 
 -- Move active window to next/previous workspace
 hl.bind(mm .. " + SHIFT + CTRL + left",  hl.dsp.window.move({ workspace = "r-1" }))

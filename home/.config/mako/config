@@ -24,7 +24,8 @@ on-button-right=dismiss
 
 [urgency=critical]
 border-color=#ffb4ab
-background-color=#121318f5
+background-color=#93000af7
+text-color=#ffdad6
 default-timeout=0
 
 [urgency=low]

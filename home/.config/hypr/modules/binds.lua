@@ -70,7 +70,7 @@ hl.bind(mm .. " + down",  hl.dsp.exec_cmd(vars.home .. "/.config/hypr/move-or-fo
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mm .. " + " .. key,         hl.dsp.focus({ workspace = i }))
+    hl.bind(mm .. " + " .. key,         hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-cycle.sh go " .. i))
     hl.bind(mm .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 

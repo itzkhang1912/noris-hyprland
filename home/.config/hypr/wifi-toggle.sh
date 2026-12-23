@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Toggle Wi-Fi for the ironbar network module.
+# Toggle Wi-Fi (used by the waybar network module).
 if [[ "$(nmcli radio wifi)" == "enabled" ]]; then
     nmcli radio wifi off
 else

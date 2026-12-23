@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Power profile indicator / cycler for waybar and ironbar.
+# Power profile indicator / cycler for the waybar power-profile module.
 # Shows a notification on change - no background watcher needed.
 #
-#   power-profile.sh         plain icon      (ironbar)
+#   power-profile.sh         plain icon      (any bar)
 #   power-profile.sh waybar  JSON for waybar (text + CSS class + tooltip)
 #   power-profile.sh cycle   next profile + notification
 #

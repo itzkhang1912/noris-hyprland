@@ -34,7 +34,7 @@ themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
 ## Install
 
 ```bash
-git clone https://github.com/itzkhang1912/hyprland-dotfiles.git ~/dotfiles
+git clone https://github.com/itzkhang1912/noris-hyprland.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh --dry-run   # see what it would do
 ./install.sh

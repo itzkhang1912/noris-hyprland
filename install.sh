@@ -67,6 +67,112 @@ banner() { printf '\n%s── %s ──%s\n' "$C_BOLD" "$1" "$C_RST"; }
 warn()   { printf '%s  ! %s%s\n' "$C_YEL" "$*" "$C_RST"; }
 ok()     { printf '%s✓%s %s\n' "$C_GRN" "$C_RST" "$*"; }
 
+strip_ansi() { printf '%s' "$1" | sed $'s/\x1b\\[[0-9;]*m//g'; }
+
+# ------------------------------------------------------------------- logo
+# "ANSI Shadow" NORIS with a horizontal Catppuccin Mocha gradient.
+# Pure bash + ANSI escapes: no figlet/toilet/python needed.
+declare -a C_ACCENTS=("203;166;247" "116;199;236" "148;226;213" "166;227;161" "249;226;175")
+declare -a NORIS_GRAD=()
+NORIS_COLOR=0
+NORIS_W=47
+
+_noris_gradient() {   # interpolate the 5 accents across $1 columns
+    local c p seg nxt frac r1 g1 b1 r2 g2 b2 rr gg bb
+    NORIS_GRAD=()
+    for ((c = 0; c < $1; c++)); do
+        p=$((c * 400 / ($1 - 1)))      # 0..400
+        seg=$((p / 100))
+        frac=$((p % 100))
+        ((seg > 4)) && seg=4
+        if ((seg < 4)); then nxt=$((seg + 1)); else nxt=4; fi
+        IFS=';' read -r r1 g1 b1 <<< "${C_ACCENTS[seg]}"
+        IFS=';' read -r r2 g2 b2 <<< "${C_ACCENTS[nxt]}"
+        rr=$((r1 + (r2 - r1) * frac / 100))
+        gg=$((g1 + (g2 - g1) * frac / 100))
+        bb=$((b1 + (b2 - b1) * frac / 100))
+        NORIS_GRAD+=($'\033'"[38;2;${rr};${gg};${bb}m")
+    done
+}
+
+_noris_row() {        # _noris_row <row> [dim]
+    local row="$1" dim="${2:-0}" c ch last="" prefix=""
+    ((dim)) && prefix="$C_DIM"
+    printf '  %s' "$prefix"
+    if ((NORIS_COLOR && !dim)); then
+        for ((c = 0; c < ${#row}; c++)); do
+            ch="${row:c:1}"
+            if [[ "$ch" == " " ]]; then
+                printf ' '
+                last=""
+                continue
+            fi
+            if [[ "$last" != "${NORIS_GRAD[c]}" ]]; then
+                printf '%s' "${NORIS_GRAD[c]}"
+                last="${NORIS_GRAD[c]}"
+            fi
+            printf '%s' "$ch"
+        done
+    else
+        printf '%s' "$row"
+    fi
+    printf '%s\n' "$C_RST"
+}
+
+show_logo() {
+    local -a N O R I S rows
+    N=(" ███╗   ██╗" " ████╗  ██║" " ██╔██╗ ██║" " ██║╚██╗██║" " ██║ ╚████║" " ╚═╝  ╚═══╝")
+    O=(" ██████╗ " "██╔═══██╗" "██║   ██║" "██║   ██║" "╚██████╔╝" " ╚═════╝ ")
+    R=(" ██████╗ " "██╔══██╗ " "██████╔╝ " "██╔══██╗ " "██║  ██║ " "╚═╝  ╚═╝ ")
+    I=(" ██╗ " " ██║ " " ██║ " " ██║ " " ██║ " " ╚═╝ ")
+    S=(" ███████╗" "██╔════╝ " "███████╗ " "╚════██║ " "███████║ " "╚══════╝ ")
+    NORIS_W=47
+
+    local i row probe='█'
+    for ((i = 0; i < 6; i++)); do
+        printf -v row '%-47s' "${N[i]} ${O[i]} ${R[i]} ${I[i]} ${S[i]}"
+        rows+=("$row")
+    done
+
+    # Per-character colouring needs a UTF-8-aware locale, otherwise ${row:c:1}
+    # splits multibyte glyphs; fall back to plain monochrome in that case.
+    NORIS_COLOR=0
+    if [[ -t 1 && ${#probe} -eq 1 ]]; then
+        NORIS_COLOR=1
+        _noris_gradient "$NORIS_W"
+    fi
+
+    if ((NORIS_COLOR && !DEFAULTS)); then
+        # quick boot: dim silhouette, then light it up one row at a time
+        for row in "${rows[@]}"; do _noris_row "$row" 1; done
+        printf '\033[6A'
+        for row in "${rows[@]}"; do
+            _noris_row "$row"
+            sleep 0.035
+        done
+    else
+        for row in "${rows[@]}"; do _noris_row "$row"; done
+    fi
+
+    printf -v row '%*s' "$NORIS_W" ''
+    _noris_row "${row// /━}"
+
+    local swatches="" col
+    if ((NORIS_COLOR)); then
+        for col in "${C_ACCENTS[@]}"; do
+            swatches+=$'\033'"[38;2;${col}m● "
+        done
+        swatches+="$C_RST"
+    else
+        swatches='● ● ● ● ●'
+    fi
+    printf '  %s  %snoris-hyprland%s · hyprland rice installer\n' \
+        "$swatches" "$C_BOLD" "$C_RST"
+    printf '  %s%s · %s@%s · %s%s\n' "$C_DIM" "$DISTRO" \
+        "${USER:-user}" "${HOSTNAME:-$(uname -n 2>/dev/null || echo unknown)}" \
+        "$(date +%Y-%m-%d)" "$C_RST"
+}
+
 # ---------------------------------------------------------------- distro
 
 detect_distro() {
@@ -92,6 +198,8 @@ detect_distro() {
 
 DISTRO="$(detect_distro)"
 DEPS_FILE="$DOTFILES/deps/$DISTRO.txt"
+
+show_logo
 
 # ---------------------------------------------------------------- components
 # deps/components.txt: key|label|paths|base-packages
@@ -366,16 +474,43 @@ choose_extra() {
 
 # ----------------------------------------------------------- mode & scope
 
+box_bar() {   # box_bar <max> <left corner> <right corner>
+    local bar
+    printf -v bar '%*s' "$(($1 + 2))" ''
+    printf '%s%s%s%s%s\n' "$C_CYN" "$2" "${bar// /─}" "$3" "$C_RST"
+}
+
+box_line() {  # box_line <max> <text, may contain colour codes>
+    local max="$1" l="$2" plain pad
+    plain="$(strip_ansi "$l")"
+    pad=$((max - ${#plain}))
+    ((pad < 0)) && pad=0
+    printf '%s│%s %s%*s %s│%s\n' "$C_CYN" "$C_RST" "$l" "$pad" "" "$C_CYN" "$C_RST"
+}
+
 choose_mode() {
-    banner "How should we install?"
-    cat <<EOF
-  1) ${C_GRN}Full setup${C_RST}      every component and the base package list (the rice as-is)
-  2) ${C_CYN}Custom${C_RST}          pick the components and the packages you want
-  3) Configs only    copy the configs, install no packages
-  4) Packages only   install packages, copy no files
-  0) Cancel
-EOF
-    local m
+    local -a items=(
+        "${C_GRN}1)${C_RST} Full setup      every component and the base package list (the rice as-is)"
+        "${C_CYN}2)${C_RST} Custom          pick the components and the packages you want"
+        "3) Configs only    copy the configs, install no packages"
+        "4) Packages only   install packages, copy no files"
+        "${C_DIM}0)${C_RST} Cancel"
+    )
+    local title="${C_BOLD}How should we install?${C_RST}"
+    local max=0 l m
+    for l in "$title" "${items[@]}"; do
+        l="$(strip_ansi "$l")"
+        ((${#l} > max)) && max=${#l}
+    done
+
+    box_bar  "$max" '╭' '╮'
+    box_line "$max" "$title"
+    box_bar  "$max" '├' '┤'
+    for l in "${items[@]}"; do
+        box_line "$max" "$l"
+    done
+    box_bar  "$max" '╰' '╯'
+
     if ((DEFAULTS)); then
         m=1
         printf '  Choose [1]: 1\n'

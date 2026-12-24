@@ -29,6 +29,10 @@ echo "wrote $gtk"
 
 # 2) cage itself should use the same cursor theme and size.
 conf=/etc/greetd/config.toml
+if [ ! -f "$conf" ]; then
+    echo "missing $conf (is greetd installed?)" >&2
+    exit 1
+fi
 cp -a "$conf" "$conf.bak-$stamp"
 echo "backup: $conf.bak-$stamp"
 

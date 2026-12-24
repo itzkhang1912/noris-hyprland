@@ -18,8 +18,12 @@ stamp=$(date +%Y%m%d-%H%M%S)
 
 echo "== greetd =="
 conf=/etc/greetd/config.toml
-cp -a "$conf" "$conf.bak-$stamp"
-echo "backup: $conf.bak-$stamp"
+if [ -e "$conf" ]; then
+    cp -a "$conf" "$conf.bak-$stamp"
+    echo "backup: $conf.bak-$stamp"
+else
+    echo "no existing $conf to back up"
+fi
 cat > "$conf" <<'EOF'
 [terminal]
 vt = 1

@@ -15,6 +15,7 @@ NO_PKGS=0
 NO_CONFIGS=0
 DEFAULTS=0
 KEEP_EXISTING=0
+LIST_COMPS=0
 FORCED_DISTRO=""
 FORCED_MODE=""      # full | custom | configs | packages
 COMPONENTS_ARG=""   # --components=waybar,mako
@@ -25,6 +26,7 @@ Usage: ./install.sh [options]
 
   --dry-run            show what would happen, change nothing
   --components=A,B     only these components (implies the custom mode)
+                       --components=help lists them
   --no-packages        only copy configs, skip the package menus
   --no-configs         only install packages, copy no files
   --keep-existing      keep existing config files, only add missing ones
@@ -42,6 +44,7 @@ for arg in "$@"; do
         --dry-run)         DRY=1 ;;
         --no-packages)     NO_PKGS=1 ;;
         --no-configs)      NO_CONFIGS=1 ;;
+        --components=help) LIST_COMPS=1 ;;
         --components=*)    COMPONENTS_ARG="${arg#*=}"; FORCED_MODE=custom ;;
         --components)      echo "use --components=NAME,NAME" >&2; exit 1 ;;
         --keep-existing)   KEEP_EXISTING=1 ;;
@@ -64,7 +67,7 @@ else
 fi
 
 banner() { printf '\n%s── %s ──%s\n' "$C_BOLD" "$1" "$C_RST"; }
-warn()   { printf '%s  ! %s%s\n' "$C_YEL" "$*" "$C_RST"; }
+warn()   { printf '%s  ! %s%s\n' "$C_YEL" "$*" "$C_RST" >&2; }
 ok()     { printf '%s✓%s %s\n' "$C_GRN" "$C_RST" "$*"; }
 
 strip_ansi() { printf '%s' "$1" | sed $'s/\x1b\\[[0-9;]*m//g'; }
@@ -181,9 +184,9 @@ detect_distro() {
         return
     fi
     if [[ -r /etc/os-release ]]; then
-        # shellcheck disable=SC1091
-        . /etc/os-release
-        local ids="${ID:-} ${ID_LIKE:-}"
+        # Parse instead of sourcing: /etc/os-release sets ID, NAME, VERSION...
+        local ids
+        ids="$(awk -F= '$1=="ID" || $1=="ID_LIKE" {gsub(/"/, "", $2); printf "%s ", $2}' /etc/os-release)"
         case "$ids" in
             *arch*)             printf 'arch' ;;
             *debian*|*ubuntu*)  printf 'debian' ;;
@@ -227,6 +230,12 @@ load_components() {
     ((${#COMP_KEYS[@]})) && FILTER=1
 }
 load_components
+
+if ((LIST_COMPS)); then
+    printf 'Available components (deps/components.txt):\n'
+    awk -F'|' '!/^#/ && NF >= 2 { printf "  %-12s %s\n", $1, $2 }' "$DOTFILES/deps/components.txt"
+    exit 0
+fi
 
 has_comp() {   # has_comp waybar - is that component selected?
     ((FILTER)) || return 0
@@ -319,11 +328,11 @@ install_packages() {
     log ""
     if ((${#repo[@]})) || ((${#other[@]})); then
         log "sudo     one prompt covers everything below"
-        sudo -v
+        sudo -v || { warn "sudo authentication failed - skipping package installation"; return 1; }
     fi
     if ((${#repo[@]})); then
         log "install  ${#repo[@]} package(s), one pacman transaction"
-        sudo pacman -S --needed "${repo[@]}"
+        sudo pacman -S --needed "${repo[@]}" || { warn "pacman failed"; return 1; }
     fi
     if ((${#aur[@]})); then
         if command -v yay >/dev/null 2>&1; then
@@ -332,13 +341,13 @@ install_packages() {
             helper=paru
         fi
         log "install  ${#aur[@]} AUR package(s) with $helper"
-        "$helper" -S --needed "${aur[@]}"
+        "$helper" -S --needed "${aur[@]}" || { warn "$helper failed"; return 1; }
     fi
     if ((${#other[@]})); then
         case "$DISTRO" in
-            debian) log "install  ${#other[@]} package(s) with apt";  sudo apt-get install "${other[@]}" ;;
-            fedora) log "install  ${#other[@]} package(s) with dnf";  sudo dnf install "${other[@]}" ;;
-            void)   log "install  ${#other[@]} package(s) with xbps"; sudo xbps-install "${other[@]}" ;;
+            debian) log "install  ${#other[@]} package(s) with apt";  sudo apt-get install "${other[@]}" || { warn "apt-get failed"; return 1; } ;;
+            fedora) log "install  ${#other[@]} package(s) with dnf";  sudo dnf install "${other[@]}"    || { warn "dnf failed"; return 1; } ;;
+            void)   log "install  ${#other[@]} package(s) with xbps"; sudo xbps-install "${other[@]}"  || { warn "xbps-install failed"; return 1; } ;;
         esac
     fi
 }
@@ -489,13 +498,26 @@ box_line() {  # box_line <max> <text, may contain colour codes>
 }
 
 choose_mode() {
-    local -a items=(
-        "${C_GRN}1)${C_RST} Full setup      every component and the base package list (default)"
-        "${C_CYN}2)${C_RST} Custom          pick the components and the packages you want"
-        "3) Configs only    copy the configs, install no packages"
-        "4) Packages only   install packages, copy no files"
-        "${C_DIM}0)${C_RST} Cancel"
-    )
+    local wide=1
+    [[ -n "${COLUMNS:-}" && "$COLUMNS" =~ ^[0-9]+$ && "$COLUMNS" -lt 84 ]] && wide=0
+    local -a items
+    if ((wide)); then
+        items=(
+            "${C_GRN}1)${C_RST} Full setup      every component and the base package list (default)"
+            "${C_CYN}2)${C_RST} Custom          pick the components and the packages you want"
+            "3) Configs only    copy the configs, install no packages"
+            "4) Packages only   install packages, copy no files"
+            "${C_DIM}0)${C_RST} Cancel"
+        )
+    else
+        items=(
+            "${C_GRN}1)${C_RST} Full setup"
+            "${C_CYN}2)${C_RST} Custom"
+            "3) Configs only"
+            "4) Packages only"
+            "${C_DIM}0)${C_RST} Cancel"
+        )
+    fi
     local title="${C_BOLD}How should we install?${C_RST}"
     local max=0 l m
     for l in "$title" "${items[@]}"; do
@@ -613,7 +635,13 @@ if ((NO_PKGS && NO_CONFIGS)); then
 fi
 
 if ((NO_CONFIGS)); then
-    :   # packages only - nothing to scope
+    # Packages still belong to components: --components narrows the base list,
+    # while plain packages-only offers the whole default package set.
+    if [[ -n "$COMPONENTS_ARG" ]]; then
+        select_components
+    else
+        SELECTED=("${COMP_KEYS[@]}")
+    fi
 elif [[ "$FORCED_MODE" == custom ]]; then
     select_components
 else
@@ -650,7 +678,7 @@ if ((${#PKGS[@]})); then
         log "Would install: ${PKGS[*]}"
     else
         log ""
-        install_packages
+        install_packages || warn "package installation had errors - see above"
     fi
 fi
 
@@ -822,6 +850,7 @@ fi
 patch_apps() {
     ((DRY)) && return 0
     if ((NO_CONFIGS)); then return 0; fi
+    has_comp hypr || return 0       # don't touch ~/.config/hypr in custom scopes
     local f="$HOME/.config/hypr/apps.conf"
     [[ -d "$(dirname "$f")" ]] || return 0
     local -a order=(terminal browser fileManager editor taskManager)
@@ -861,8 +890,8 @@ patch_apps() {
 patch_apps
 
 if ((DRY == 0 && NO_CONFIGS == 0)); then
-    find "$HOME/.config/hypr" "$HOME/.config/gtklock" "$HOME/.config/greetd" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
-
+    # copy_one already preserves exec bits via chmod --reference; no blanket
+    # chmod that would alter user-owned scripts in those directories.
     if has_comp wallpapers; then
         # Default wallpaper set (shipped in home/wallpaper): w1 is the default.
         if [[ ! -f "$HOME/wallpaper.jpg" && -f "$HOME/wallpaper/w1.jpg" ]]; then

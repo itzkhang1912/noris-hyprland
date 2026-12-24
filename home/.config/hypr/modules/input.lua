@@ -19,10 +19,3 @@ hl.gesture({
     direction = "horizontal",
     action    = "workspace",
 })
-
--- PERSONAL: HP EliteBook 820 G3 has a physically broken touchpad whose clicks
--- conflict with an external mouse. Keep it disabled. (Kept from the old config.)
-hl.device({
-    name    = "synps/2-synaptics-touchpad",
-    enabled = false,
-})

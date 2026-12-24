@@ -9,7 +9,7 @@
 #
 # The desktop wallpaper is ~/wallpaper.jpg. The lock screen uses
 # ~/wallpaper-lock.jpg so changing the desktop theme doesn't change it.
-# Wallpapers are searched in ~/wallpapers, ~/Pictures and ~/wallpaper.jpg.
+# Wallpapers are searched in ~/wallpaper, ~/wallpapers, ~/Pictures and ~/wallpaper.jpg.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -40,7 +40,7 @@ if [[ -z "$img" ]]; then
 
     while :; do
         mapfile -t imgs < <(
-            find "$HOME/wallpaper" "$HOME/Pictures" -maxdepth 2 -type f \
+            find "$HOME/wallpaper" "$HOME/wallpapers" "$HOME/Pictures" -maxdepth 2 -type f \
                 \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null \
                 | sort -u
         )

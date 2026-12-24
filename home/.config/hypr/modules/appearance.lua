@@ -35,7 +35,7 @@ hl.config({
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
 
-        -- Disabled for Intel HD 520 performance
+        -- Off by default for low-GPU latency; enable on stronger hardware.
         shadow = {
             enabled = false,
         },

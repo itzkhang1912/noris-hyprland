@@ -2,10 +2,10 @@
 ---- MONITORS ----
 ------------------
 
--- Laptop panel: AU Optronics eDP-1. Explicit rule avoids fractional-scaling
--- surprises; add more hl.monitor() calls here for external displays.
+-- Apply preferred mode and scale 1 to the first detected display.
+-- Add more hl.monitor() calls here for multi-monitor setups.
 hl.monitor({
-    output   = "eDP-1",
+    output   = "",
     mode     = "preferred",
     position = "auto",
     scale    = 1,

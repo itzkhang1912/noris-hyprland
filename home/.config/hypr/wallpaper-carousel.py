@@ -63,7 +63,7 @@ def load_palette():
 
 def list_wallpapers():
     files = []
-    for root in (WALL_DIR, os.path.join(HOME, "Pictures")):
+    for root in (WALL_DIR, os.path.join(HOME, "wallpapers"), os.path.join(HOME, "Pictures")):
         for ext in EXTS:
             files.extend(glob.glob(os.path.join(root, ext)))
     files = sorted(set(files))

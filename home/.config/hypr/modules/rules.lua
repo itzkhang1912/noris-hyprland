@@ -84,15 +84,6 @@ hl.window_rule({
     center = true,
 })
 
--- Sober (Roblox via VinegarHQ): allow immediate tearing when fullscreen.
--- Exact class confirmed with: hyprctl clients | grep -i class
-hl.window_rule({
-    name  = "sober-tearing",
-    match = { class = "^(org\\.vinegarhq\\.Sober)$" },
-
-    immediate = true,
-})
-
 -- GTK file chooser opened by theme.sh
 hl.window_rule({
     name  = "float-wallpaper-picker",

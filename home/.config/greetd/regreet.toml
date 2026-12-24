@@ -33,12 +33,12 @@ x11_prefix = ["startx", "/usr/bin/env"]
 greeting_msg = "Welcome back!"
 
 [widget.clock]
-# Big script clock, same font as hyprlock / the SDDM greeter
+# Big script clock, same font as hyprlock / hyprlogin
 format = "%H:%M"
 resolution = "1s"
 # Without this the greeter runs in UTC
 timezone = "Asia/Ho_Chi_Minh"
-label_width = 220
+label_width = 260
 locale = "en_US"
 
 [widget.power]

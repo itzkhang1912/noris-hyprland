@@ -1,8 +1,12 @@
-# Own dotfiles
+# noris-hyprland
 
 My Arch + Hyprland setup on an HP EliteBook 820 G3. The palette comes from
 **matugen** (Material You, generated from the wallpaper) and drives every
 themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
+
+<!-- Add screenshots to docs/ (e.g. docs/preview.png) and uncomment:
+![Desktop preview](docs/preview.png)
+-->
 
 ```
 .
@@ -17,7 +21,7 @@ themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
 │   │   ├── mako/          # notifications
 │   │   ├── foot/          # terminal
 │   │   ├── hyprlogin/     # login-screen theme (Hyprland greeter)
-│   │   ├── greetd/        # greeter wallpaper + config
+│   │   ├── greetd/        # ReGreet config/theme + helper installer
 │   │   ├── gtklock/       # alternative locker
 │   │   ├── wlogout/       # power menu
 │   │   ├── gtk-3.0/ gtk-4.0/ qt6ct/   # colour overrides for GTK/Qt apps
@@ -26,7 +30,8 @@ themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
 │   ├── .local/share/emoji.txt
 │   ├── .local/share/fonts/   # Dancing Script (lock/greeter font)
 │   └── wallpaper/         # default wallpaper set (w1 is the default)
-├── system/                # root-only helpers (greeter install, performance tweaks, ...)
+├── docs/                  # preview screenshots for this README (*.png allowed by .gitignore)
+├── system/                # root-only helpers (greeter install/upgrade, performance tweaks, ...)
 ├── deps/                  # package lists + component manifest for install.sh
 │   ├── arch.txt           #   category|group|package|command|label
 │   └── components.txt     #   key|label|paths|base-packages
@@ -94,8 +99,12 @@ choices. The installer still understands other distro names if you add
   installer refreshes the font cache for you.
 - Login screen: `sudo system/install-hyprlogin.sh` switches greetd to
   hyprlogin and installs the generated theme (it backs up the old config).
+  After pulling updates, `sudo system/upgrade-greeter.sh` syncs the active
+  greeter's theme/alignment (add `--upgrade` to update packages or
+  `--prune-backups` to keep only the 2 newest `.bak-*` files).
 - Optional: `system/logind-lid.conf` if you don't want the laptop to suspend
-  when the lid closes.
+  when the lid closes, and `sudo system/install-silent-boot.sh` for silent
+  boot/login/shutdown on systemd-boot (supports `--dry-run`).
 - If you remove Plasma: `qt6ct` is installed by the base package list and
   `QT_QPA_PLATFORMTHEME=qt6ct` is set in `env.lua`.
 - Your app picks land in `~/.config/hypr/apps.conf` - edit it by hand any
@@ -127,12 +136,15 @@ foot, rofi, hyprlock and wlogout pick the new palette up on their next launch.
 
 ## What is not included
 
-Browser profiles, session data, caches, keyrings, SSH/GPG keys, the wallpaper,
-the greeter background, fonts and preview images. `.gitignore` blocks the common
-ones anyway.
+Browser profiles, session data, caches, keyrings, SSH/GPG keys, logs and
+backups. `.gitignore` blocks them (plus loose media/fonts outside the curated
+directories).
 
-The only data file included is `.local/share/emoji.txt`, the emoji list used by
-the rofi emoji picker.
+Included curated assets:
+- `home/wallpaper/w1.jpg`–`w5.jpg` (default wallpaper set)
+- `home/.local/share/fonts/DancingScript.otf` (lock/greeter font)
+- `home/.local/share/emoji.txt` (emoji picker list)
+- `docs/*.png` (preview screenshots, if you add them)
 
 ## Key pieces
 

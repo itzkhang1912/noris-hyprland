@@ -9,7 +9,7 @@
 @define-color subtext #{{ colors.on_surface_variant.default.hex_stripped }};
 @define-color surface1 #{{ colors.outline_variant.default.hex_stripped }};
 
-/* gtklock - Catppuccin Mocha (matching SDDM own-greeter) */
+/* gtklock - matugen palette matching hyprlock / hyprlogin */
 
 /* ── Window ── */
 window {

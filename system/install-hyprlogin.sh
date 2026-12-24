@@ -84,6 +84,9 @@ if [ -e /etc/hyprlogin/hyprlogin.conf ]; then
     cp -a /etc/hyprlogin/hyprlogin.conf "/etc/hyprlogin/hyprlogin.conf.bak-$stamp"
 fi
 install -Dm644 "$theme" /etc/hyprlogin/hyprlogin.conf
+if [ "$user" != "khang" ]; then
+    sed -i "s|sessions:default_user = khang|sessions:default_user = $user|g; s|GREETD_USER:-khang|GREETD_USER:-$user|g" /etc/hyprlogin/hyprlogin.conf
+fi
 
 if [ -f "$home/.config/greetd/background.jpg" ]; then
     if [ -e /etc/greetd/background.jpg ]; then

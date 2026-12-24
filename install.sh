@@ -2,8 +2,8 @@
 #
 # Own dotfiles installer
 #
-# Copies home/ into $HOME (optionally installing selected packages first)
-# and works on Arch, Debian/Ubuntu/Kali, Fedora and Void.
+# Copies home/ into $HOME (optionally installing selected packages first).
+# Arch-focused: only deps/arch.txt ships in this repo.
 #
 set -euo pipefail
 
@@ -916,16 +916,16 @@ if ((DRY == 0 && NO_CONFIGS == 0)); then
         log "fonts    refreshed ~/.local/share/fonts"
     fi
 
-    if has_comp greeter && [[ -x "$HOME/.config/greetd/install.sh" && -d /etc/greetd ]]; then
+    if has_comp greeter && [[ -x "$DOTFILES/system/install-hyprlogin.sh" && -d /etc/greetd ]]; then
         if ((DEFAULTS)); then
-            log "greeter  run ~/.config/greetd/install.sh to apply the ReGreet theme"
+            log "greeter  run sudo system/install-hyprlogin.sh to set up hyprlogin (or ~/.config/greetd/install.sh for ReGreet)"
         else
             greet_ans=""
-            read -rp 'Apply the ReGreet theme to /etc/greetd now (needs sudo)? [y/N] ' greet_ans || greet_ans=""
+            read -rp 'Apply the hyprlogin greeter config/theme to /etc/greetd now (needs sudo)? [y/N] ' greet_ans || greet_ans=""
             if [[ "$greet_ans" =~ ^[Yy] ]]; then
-                "$HOME/.config/greetd/install.sh"
+                sudo "$DOTFILES/system/install-hyprlogin.sh"
             else
-                log "greeter  skipped - run ~/.config/greetd/install.sh later"
+                log "greeter  skipped - run sudo system/install-hyprlogin.sh later"
             fi
         fi
     fi
@@ -961,8 +961,8 @@ if ((N_BACKUP)); then
 fi
 if ((DRY == 0 && NO_CONFIGS == 0)); then
     cat <<EOF
-  wallpaper put one at ~/wallpaper.jpg
-  greeter   ~/.config/greetd/install.sh applies the ReGreet theme to /etc/greetd
+  wallpaper put one at ~/wallpaper.jpg (or use w1-w5 in ~/wallpaper)
+  greeter   sudo system/install-hyprlogin.sh (or ~/.config/greetd/install.sh for ReGreet)
   lid       see system/logind-lid.conf (optional)
 EOF
 fi

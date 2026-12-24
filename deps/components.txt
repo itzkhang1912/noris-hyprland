@@ -1,0 +1,26 @@
+# Component manifest read by install.sh:  key|label|paths|base-packages
+#
+# key           short name used on the command line (--components=waybar,mako)
+# label         what you read in the component picker
+# paths         where the component lives, relative to home/ (space separated)
+# base-packages packages from the base category of deps/arch.txt that only
+#                make sense together with this component. Leave empty and the
+#                package is offered no matter which components you pick
+#                (audio, network, fonts, ... stay global).
+#
+# Every file under home/ must belong to at least one component.
+
+hypr|Hyprland: binds, rules, scripts, services|.config/hypr .local/share/wayland-sessions .config/systemd/user|hyprland hypridle hyprlock uwsm xdg-desktop-portal-hyprland swaybg brightnessctl grim slurp satty wl-clipboard cliphist wtype python python-gobject
+waybar|Status bar|.config/waybar|waybar
+rofi|Sidebar launcher + polkit prompt|.config/rofi .config/cmd-polkit .local/share/emoji.txt|rofi rofi-polkit-agent-git
+mako|Notifications + volume/brightness OSD|.config/mako|mako libnotify
+foot|Terminal theme (foot)|.config/foot|
+gtklock|Alternative locker|.config/gtklock|gtklock
+wlogout|Power menu|.config/wlogout|wlogout
+greeter|Login screen (greetd + hyprlogin)|.config/greetd .config/hyprlogin|greetd hyprlogin
+theming|matugen palette + GTK/Qt colours|.config/matugen .config/gtk-3.0 .config/gtk-4.0 .config/qt6ct|matugen imagemagick ffmpeg qt6ct qt6-svg qt6-declarative
+shell|Prompt, fastfetch, bashrc|.bashrc .bash_profile .config/starship.toml .config/fastfetch|starship fastfetch
+input|Vietnamese input (fcitx5 + Bamboo)|.config/fcitx5|fcitx5
+helpers|Helper scripts in ~/.local/bin|.local/bin|
+wallpapers|Default wallpaper set|wallpaper|
+extras|Personal extras (Helium browser flags)|.config/helium-browser-flags.conf|

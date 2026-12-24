@@ -12,37 +12,60 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 DRY=0
 NO_PKGS=0
+NO_CONFIGS=0
 DEFAULTS=0
 KEEP_EXISTING=0
 FORCED_DISTRO=""
+FORCED_MODE=""      # full | custom | configs | packages
+COMPONENTS_ARG=""   # --components=waybar,mako
 
 usage() {
     cat <<'EOF'
 Usage: ./install.sh [options]
 
-  --dry-run         show what would happen, change nothing
-  --no-packages     only copy configs, skip the package menus
-  --keep-existing   keep existing config files, only add missing ones
-  --defaults        non-interactive: keep current apps, default extras
-  --distro=NAME     force a distro: arch, debian, fedora, void
-  -h, --help        this help
+  --dry-run            show what would happen, change nothing
+  --components=A,B     only these components (implies the custom mode)
+  --no-packages        only copy configs, skip the package menus
+  --no-configs         only install packages, copy no files
+  --keep-existing      keep existing config files, only add missing ones
+  --defaults           non-interactive: full setup, default apps/extras
+  --distro=NAME        force a distro: arch, debian, fedora, void
+  -h, --help           this help
+
+Without flags you get an interactive menu: full setup, custom components,
+configs only or packages only. Components live in deps/components.txt.
 EOF
 }
 
 for arg in "$@"; do
     case "$arg" in
-        --dry-run)       DRY=1 ;;
-        --no-packages)   NO_PKGS=1 ;;
-        --keep-existing) KEEP_EXISTING=1 ;;
-        --defaults)      DEFAULTS=1 ;;
-        --distro=*)      FORCED_DISTRO="${arg#*=}" ;;
-        --distro)        echo "use --distro=NAME" >&2; exit 1 ;;
-        -h|--help)       usage; exit 0 ;;
-        *)               echo "unknown option: $arg" >&2; usage >&2; exit 1 ;;
+        --dry-run)         DRY=1 ;;
+        --no-packages)     NO_PKGS=1 ;;
+        --no-configs)      NO_CONFIGS=1 ;;
+        --components=*)    COMPONENTS_ARG="${arg#*=}"; FORCED_MODE=custom ;;
+        --components)      echo "use --components=NAME,NAME" >&2; exit 1 ;;
+        --keep-existing)   KEEP_EXISTING=1 ;;
+        --defaults)        DEFAULTS=1 ;;
+        --distro=*)        FORCED_DISTRO="${arg#*=}" ;;
+        --distro)          echo "use --distro=NAME" >&2; exit 1 ;;
+        -h|--help)         usage; exit 0 ;;
+        *)                 echo "unknown option: $arg" >&2; usage >&2; exit 1 ;;
     esac
 done
 
 log() { printf '%s\n' "$*"; }
+
+# Pretty output only when we are on a terminal: piped logs stay plain.
+if [[ -t 1 ]]; then
+    C_BOLD=$'\033[1m'; C_DIM=$'\033[2m'; C_RST=$'\033[0m'
+    C_RED=$'\033[31m'; C_GRN=$'\033[32m'; C_YEL=$'\033[33m'; C_CYN=$'\033[36m'
+else
+    C_BOLD=""; C_DIM=""; C_RST=""; C_RED=""; C_GRN=""; C_YEL=""; C_CYN=""
+fi
+
+banner() { printf '\n%s── %s ──%s\n' "$C_BOLD" "$1" "$C_RST"; }
+warn()   { printf '%s  ! %s%s\n' "$C_YEL" "$*" "$C_RST"; }
+ok()     { printf '%s✓%s %s\n' "$C_GRN" "$C_RST" "$*"; }
 
 # ---------------------------------------------------------------- distro
 
@@ -69,6 +92,62 @@ detect_distro() {
 
 DISTRO="$(detect_distro)"
 DEPS_FILE="$DOTFILES/deps/$DISTRO.txt"
+
+# ---------------------------------------------------------------- components
+# deps/components.txt: key|label|paths|base-packages
+# SELECTED holds the keys to install; when a manifest is present every file
+# and every base package is checked against it.
+
+declare -a COMP_KEYS=() SELECTED=()
+declare -A COMP_LABEL=() COMP_PATHS=() COMP_PKGS=() PKG_OWNER=()
+FILTER=0
+
+load_components() {
+    local f="$DOTFILES/deps/components.txt"
+    [[ -r "$f" ]] || return 0
+    local key label paths pkgs p
+    while IFS='|' read -r key label paths pkgs; do
+        [[ -z "${key:-}" || "$key" == \#* ]] && continue
+        COMP_KEYS+=("$key")
+        COMP_LABEL["$key"]="$label"
+        COMP_PATHS["$key"]="$paths"
+        COMP_PKGS["$key"]="$pkgs"
+        for p in $pkgs; do
+            PKG_OWNER["$p"]="$key"
+        done
+    done < "$f"
+    ((${#COMP_KEYS[@]})) && FILTER=1
+}
+load_components
+
+has_comp() {   # has_comp waybar - is that component selected?
+    ((FILTER)) || return 0
+    local k
+    for k in "${SELECTED[@]}"; do
+        [[ "$k" == "$1" ]] && return 0
+    done
+    return 1
+}
+
+in_selected() {   # in_selected .config/waybar/config.jsonc - path in scope?
+    ((FILTER)) || return 0
+    local rel="$1" k p
+    for k in "${SELECTED[@]}"; do
+        for p in ${COMP_PATHS[$k]:-}; do
+            case "$rel" in
+                "$p"|"$p"/*) return 0 ;;
+            esac
+        done
+    done
+    return 1
+}
+
+owner_ok() {   # owner_ok waybar - package allowed for the selection?
+    ((FILTER)) || return 0
+    local owner="${PKG_OWNER[$1]:-}"
+    [[ -z "$owner" ]] && return 0     # global package (audio, fonts, ...)
+    has_comp "$owner"
+}
 
 # ---------------------------------------------------------------- packages
 
@@ -262,8 +341,10 @@ choose_extra() {
     local line group pkg cmd label
     for line in "${lines[@]}"; do
         IFS='|' read -r group pkg cmd label <<< "$line"
+        owner_ok "$pkg" || continue      # package belongs to a component you skipped
         pkgs+=("$pkg")
     done
+    ((${#pkgs[@]})) || return 0
 
     printf '\n── %s ──\n' "$title"
     printf '  %s\n' "${pkgs[*]}"
@@ -282,6 +363,131 @@ choose_extra() {
         done
     fi
 }
+
+# ----------------------------------------------------------- mode & scope
+
+choose_mode() {
+    banner "How should we install?"
+    cat <<EOF
+  1) ${C_GRN}Full setup${C_RST}      every component and the base package list (the rice as-is)
+  2) ${C_CYN}Custom${C_RST}          pick the components and the packages you want
+  3) Configs only    copy the configs, install no packages
+  4) Packages only   install packages, copy no files
+  0) Cancel
+EOF
+    local m
+    if ((DEFAULTS)); then
+        m=1
+        printf '  Choose [1]: 1\n'
+    else
+        read -rp '  Choose [1]: ' m || m=1
+    fi
+    case "${m:-1}" in
+        2) FORCED_MODE=custom ;;
+        3) FORCED_MODE=configs ;;
+        4) FORCED_MODE=packages ;;
+        0) log "Cancelled."; exit 0 ;;
+        *) FORCED_MODE=full ;;
+    esac
+}
+
+add_selection() {   # add_selection <number|key> -> appends to SELECTED
+    local t="$1" k
+    if [[ "$t" =~ ^[0-9]+$ ]] && ((t >= 1 && t <= ${#COMP_KEYS[@]})); then
+        SELECTED+=("${COMP_KEYS[$((t - 1))]}")
+        return 0
+    fi
+    for k in "${COMP_KEYS[@]}"; do
+        if [[ "$k" == "$t" ]]; then
+            SELECTED+=("$k")
+            return 0
+        fi
+    done
+    warn "unknown component: $t"
+    return 1
+}
+
+pick_components() {
+    banner "Components"
+    local i=1 k ans t
+    for k in "${COMP_KEYS[@]}"; do
+        printf '  %2d) %-11s %s\n' "$i" "$k" "${COMP_LABEL[$k]}"
+        i=$((i + 1))
+    done
+    printf '   a) all      n) none\n'
+
+    read -rp '  Pick [a]: ' ans || ans=a
+    ans="${ans:-a}"
+    SELECTED=()
+    if [[ "$ans" == a || "$ans" == all ]]; then
+        SELECTED=("${COMP_KEYS[@]}")
+        return 0
+    fi
+    if [[ "$ans" == n || "$ans" == none ]]; then
+        return 0
+    fi
+    for t in ${ans//,/ }; do
+        add_selection "$t" || true
+    done
+}
+
+select_components() {
+    if ((FILTER == 0)); then
+        warn "no deps/components.txt - installing everything"
+        return 0
+    fi
+
+    if [[ -n "$COMPONENTS_ARG" ]]; then
+        local t
+        SELECTED=()
+        IFS=',' read -ra _comps <<< "$COMPONENTS_ARG"
+        for t in "${_comps[@]}"; do
+            t="${t// /}"
+            [[ -n "$t" ]] && add_selection "$t" || true
+        done
+    else
+        pick_components
+    fi
+
+    if ((${#SELECTED[@]} == 0)); then
+        log "No component selected - nothing to do."
+        exit 1
+    fi
+
+    warn "Cherry-picking components: they are tuned to work as one setup."
+    warn "Mixing them into an existing rice can break keybinds and theming -"
+    warn "fork this repo and turn it into your own dotfiles instead."
+}
+
+# Resolve the mode from flags before asking anything.
+if [[ -z "$FORCED_MODE" ]]; then
+    if ((NO_CONFIGS)); then      FORCED_MODE=packages
+    elif ((NO_PKGS)); then       FORCED_MODE=configs
+    elif ((DEFAULTS)); then      FORCED_MODE=full
+    else                         choose_mode
+    fi
+fi
+case "$FORCED_MODE" in
+    configs)  NO_PKGS=1 ;;
+    packages) NO_CONFIGS=1 ;;
+esac
+
+if ((NO_PKGS && NO_CONFIGS)); then
+    log "--no-packages and --no-configs together: there is nothing to do."
+    exit 1
+fi
+
+if ((NO_CONFIGS)); then
+    :   # packages only - nothing to scope
+elif [[ "$FORCED_MODE" == custom ]]; then
+    select_components
+else
+    SELECTED=("${COMP_KEYS[@]}")
+fi
+
+if ((FILTER)); then
+    log "Scope: ${SELECTED[*]}"
+fi
 
 # ---------------------------------------------------------------- selection
 
@@ -317,14 +523,18 @@ fi
 
 MODE=backup
 has_existing() {
-    local f
+    local f rel
     while IFS= read -r -d '' f; do
-        [[ -e "$HOME/${f#"$DOTFILES/home/"}" ]] && return 0
+        rel="${f#"$DOTFILES/home/"}"
+        in_selected "$rel" || continue
+        [[ -e "$HOME/$rel" ]] && return 0
     done < <(find "$DOTFILES/home" -type f -print0)
     return 1
 }
 
-if ((KEEP_EXISTING)); then
+if ((NO_CONFIGS)); then
+    MODE=keep            # packages-only mode: nothing is copied
+elif ((KEEP_EXISTING)); then
     MODE=keep
 elif has_existing; then
     if ((DEFAULTS)); then
@@ -371,6 +581,9 @@ cleanup_staged() {
 }
 trap cleanup_staged EXIT
 
+# Per-run counters, reported in the final summary.
+N_SAME=0 N_INSTALL=0 N_BACKUP=0 N_KEEP=0 N_WOULD=0 N_SCOPE=0
+
 copy_one() {
     local src="$1"
     local rel="${src#"$DOTFILES/home/"}"
@@ -379,27 +592,36 @@ copy_one() {
     # Compare against the content we would actually write, so the path
     # rewrite does not make the same file look changed on every re-run.
     if [[ -e "$dst" ]] && cmp -s <(render_src "$src") "$dst"; then
-        log "same     $rel"
+        N_SAME=$((N_SAME + 1))
+        log "${C_DIM}same${C_RST}     $rel"
         return 0
     fi
 
     local action=""
     if [[ -e "$dst" ]]; then
         case "$MODE" in
-            keep)    log "keep     $rel"; return 0 ;;
+            keep)
+                N_KEEP=$((N_KEEP + 1))
+                log "${C_DIM}keep${C_RST}     $rel"
+                return 0
+                ;;
             replace) action=replace ;;
             ask)
                 local a
                 if ((DRY)); then
                     # A dry run must not block on a question about a change
                     # it is not going to make - report and use the default.
-                    log "would ask $rel (default: backup+replace)"
+                    log "${C_CYN}would ask${C_RST} $rel (default: backup+replace)"
                     a=""
                 else
                     read -rp "  $rel exists - [k]eep / [b]ackup+replace / [r]eplace? " a || a=b
                 fi
                 case "${a:-b}" in
-                    k|K) log "keep     $rel"; return 0 ;;
+                    k|K)
+                        N_KEEP=$((N_KEEP + 1))
+                        log "${C_DIM}keep${C_RST}     $rel"
+                        return 0
+                        ;;
                     r|R) action=replace ;;
                     *)   action=backup ;;
                 esac
@@ -409,17 +631,20 @@ copy_one() {
 
         if [[ "$action" == backup ]]; then
             if ((DRY)); then
-                log "would backup $rel"
+                # counted by the "would" line below, not here
+                log "${C_CYN}would backup${C_RST} $rel"
             else
                 mkdir -p "$BACKUP/$(dirname "$rel")"
                 cp -a "$dst" "$BACKUP/$rel"
-                log "backup   $rel"
+                N_BACKUP=$((N_BACKUP + 1))
+                log "${C_YEL}backup${C_RST}   $rel"
             fi
         fi
     fi
 
     if ((DRY)); then
-        log "would    $rel"
+        N_WOULD=$((N_WOULD + 1))
+        log "${C_CYN}would${C_RST}    $rel"
         return 0
     fi
 
@@ -432,18 +657,28 @@ copy_one() {
     # installs).
     STAGED="${dst}.tmp.$$"
     if ! render_src "$src" > "$STAGED"; then
-        log "error    $rel (could not be written)"
+        log "${C_RED}error${C_RST}    $rel (could not be written)"
         return 1
     fi
     chmod --reference="$src" "$STAGED"
     mv -f "$STAGED" "$dst"
     STAGED=""
-    log "install  $rel"
+    N_INSTALL=$((N_INSTALL + 1))
+    log "${C_GRN}install${C_RST}  $rel"
 }
 
-while IFS= read -r -d '' file; do
-    copy_one "$file"
-done < <(find "$DOTFILES/home" -type f -print0 | sort -z)
+if ((NO_CONFIGS)); then
+    :   # packages only - no files are copied
+else
+    while IFS= read -r -d '' file; do
+        rel="${file#"$DOTFILES/home/"}"
+        if ! in_selected "$rel"; then
+            N_SCOPE=$((N_SCOPE + 1))
+            continue
+        fi
+        copy_one "$file"
+    done < <(find "$DOTFILES/home" -type f -print0 | sort -z)
+fi
 
 # Write the chosen apps to ~/.config/hypr/apps.conf: one small file that is
 # shell-sourceable (rofi misc menu, cheatsheet) and is read by
@@ -451,7 +686,9 @@ done < <(find "$DOTFILES/home" -type f -print0 | sort -z)
 # picked this run keep the value already in the file.
 patch_apps() {
     ((DRY)) && return 0
+    if ((NO_CONFIGS)); then return 0; fi
     local f="$HOME/.config/hypr/apps.conf"
+    [[ -d "$(dirname "$f")" ]] || return 0
     local -a order=(terminal browser fileManager editor taskManager)
     local -A cur=()
     local line k v
@@ -488,25 +725,29 @@ patch_apps() {
 }
 patch_apps
 
-if ((!DRY)); then
+if ((DRY == 0 && NO_CONFIGS == 0)); then
     find "$HOME/.config/hypr" "$HOME/.config/gtklock" "$HOME/.config/greetd" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 
-    # Default wallpaper set (shipped in home/wallpaper): w1 is the default.
-    if [[ ! -f "$HOME/wallpaper.jpg" && -f "$HOME/wallpaper/w1.jpg" ]]; then
-        cp "$HOME/wallpaper/w1.jpg" "$HOME/wallpaper.jpg"
-        log "created  wallpaper.jpg (default: wallpaper/w1.jpg)"
+    if has_comp wallpapers; then
+        # Default wallpaper set (shipped in home/wallpaper): w1 is the default.
+        if [[ ! -f "$HOME/wallpaper.jpg" && -f "$HOME/wallpaper/w1.jpg" ]]; then
+            cp "$HOME/wallpaper/w1.jpg" "$HOME/wallpaper.jpg"
+            log "created  wallpaper.jpg (default: wallpaper/w1.jpg)"
+        fi
+        if [[ -f "$HOME/wallpaper.jpg" && ! -f "$HOME/wallpaper-lock.jpg" ]]; then
+            cp "$HOME/wallpaper.jpg" "$HOME/wallpaper-lock.jpg"
+            log "created  wallpaper-lock.jpg"
+        fi
     fi
-    if [[ -f "$HOME/wallpaper.jpg" && ! -f "$HOME/wallpaper-lock.jpg" ]]; then
-        cp "$HOME/wallpaper.jpg" "$HOME/wallpaper-lock.jpg"
-        log "created  wallpaper-lock.jpg"
-    fi
-    if [[ -f "$HOME/wallpaper-lock.jpg" ]] && command -v ffmpeg >/dev/null 2>&1; then
+
+    if has_comp gtklock && [[ -f "$HOME/wallpaper-lock.jpg" ]] && command -v ffmpeg >/dev/null 2>&1; then
         ffmpeg -y -loglevel error -i "$HOME/wallpaper-lock.jpg" \
             -vf "gblur=sigma=30,eq=brightness=-0.12:saturation=0.85" \
             -q:v 3 "$HOME/.config/gtklock/background-blur.jpg" || true
         log "created  .config/gtklock/background-blur.jpg"
     fi
-    if [[ -x "$HOME/.config/greetd/install.sh" && -d /etc/greetd ]]; then
+
+    if has_comp greeter && [[ -x "$HOME/.config/greetd/install.sh" && -d /etc/greetd ]]; then
         if ((DEFAULTS)); then
             log "greeter  run ~/.config/greetd/install.sh to apply the ReGreet theme"
         else
@@ -521,15 +762,38 @@ if ((!DRY)); then
     fi
 fi
 
-if ((!DRY)); then
+if ((DRY)); then
+    printf '\n%sDry run - nothing was changed.%s\n' "$C_BOLD" "$C_RST"
+else
+    printf '\n%sDone.%s\n' "$C_BOLD" "$C_RST"
+fi
+if ((NO_CONFIGS)); then
+    printf '  %-9s packages only\n' "scope"
+else
+    if ((FILTER)); then
+        printf '  %-9s %s\n' "scope" "${SELECTED[*]}"
+    else
+        printf '  %-9s everything\n' "scope"
+    fi
+    printf '  %-9s %d same · %d installed · %d backed up · %d kept\n' \
+        "files" "$N_SAME" "$N_INSTALL" "$N_BACKUP" "$N_KEEP"
+    if ((DRY)); then
+        printf '  %-9s %d file(s) would change\n' "dry-run" "$N_WOULD"
+    fi
+    if ((N_SCOPE)); then
+        printf '  %-9s %d file(s) outside the selected components\n' "skipped" "$N_SCOPE"
+    fi
+fi
+if ((${#PKGS[@]})); then
+    printf '  %-9s %d queued: %s\n' "packages" "${#PKGS[@]}" "${PKGS[*]}"
+fi
+if ((N_BACKUP)); then
+    printf '  %-9s %s\n' "backups" "$BACKUP"
+fi
+if ((DRY == 0 && NO_CONFIGS == 0)); then
     cat <<EOF
-
-Done.
-
-  wallpaper   put one at ~/wallpaper.jpg
-  greeter     ~/.config/greetd/install.sh applies the ReGreet theme to /etc/greetd
-  lid switch  see system/logind-lid.conf (optional)
-  backups     ${BACKUP}
-
+  wallpaper put one at ~/wallpaper.jpg
+  greeter   ~/.config/greetd/install.sh applies the ReGreet theme to /etc/greetd
+  lid       see system/logind-lid.conf (optional)
 EOF
 fi

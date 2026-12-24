@@ -26,8 +26,9 @@ themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
 │   ├── .local/share/emoji.txt
 │   └── wallpaper/         # default wallpaper set (w1 is the default)
 ├── system/                # root-only helpers (greeter install, performance tweaks, ...)
-├── deps/                  # per-distro package lists for install.sh
-│   └── arch.txt
+├── deps/                  # package lists + component manifest for install.sh
+│   ├── arch.txt           #   category|group|package|command|label
+│   └── components.txt     #   key|label|paths|base-packages
 └── install.sh
 ```
 
@@ -45,7 +46,25 @@ list and only the Arch path is tested. It copies `home/` into `$HOME`, rewrites
 the author's `/home/khang` paths to your own home, and optionally installs
 packages first.
 
-You choose:
+### Install modes
+
+The first menu decides how much you take:
+
+- **Full setup** - every component plus the base package list: the rice as-is.
+- **Custom** - pick only the components you want (waybar without rofi, shell
+  only, ...). You get a warning first: the configs are tuned to work as one
+  setup, so cherry-picking them into an existing rice can break keybinds and
+  theming - fork the repo and turn it into your own dotfiles instead.
+- **Configs only** - copy files, install nothing (`--no-packages`).
+- **Packages only** - install packages, touch no files (`--no-configs`).
+
+Components live in `deps/components.txt` as `key|label|paths|base-packages`:
+the paths say which files belong to the component, and the package list says
+which base packages are only offered while that component is selected -
+skipping `waybar` therefore skips the `waybar` package too. Non-interactive
+runs use `--defaults` (full setup) or `--components=waybar,mako`.
+
+### What you choose
 
 - browser (grouped: Chromium-based / Firefox-based / DeGoogled & privacy /
   other engines), terminal, file manager (GUI or TUI), text editor (GUI or
@@ -54,8 +73,8 @@ You choose:
 - what to do with existing config files: backup+replace (default), keep yours,
   replace, or ask per file
 
-Flags: `--dry-run`, `--no-packages`, `--keep-existing`, `--defaults`,
-`--distro=NAME`, `--help`.
+Flags: `--dry-run`, `--components=A,B`, `--no-packages`, `--no-configs`,
+`--keep-existing`, `--defaults`, `--distro=NAME`, `--help`.
 
 Package lists live in `deps/arch.txt` as
 `category|group|package|command|label`: `group` is the heading shown inside

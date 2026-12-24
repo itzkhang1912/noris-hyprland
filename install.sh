@@ -911,6 +911,11 @@ if ((DRY == 0 && NO_CONFIGS == 0)); then
         log "created  .config/gtklock/background-blur.jpg"
     fi
 
+    if has_comp theming && [[ -f "$HOME/.local/share/fonts/DancingScript.otf" ]] && command -v fc-cache >/dev/null 2>&1; then
+        fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
+        log "fonts    refreshed ~/.local/share/fonts"
+    fi
+
     if has_comp greeter && [[ -x "$HOME/.config/greetd/install.sh" && -d /etc/greetd ]]; then
         if ((DEFAULTS)); then
             log "greeter  run ~/.config/greetd/install.sh to apply the ReGreet theme"

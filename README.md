@@ -24,6 +24,7 @@ themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
 │   │   ├── fastfetch/
 │   │   └── starship.toml
 │   ├── .local/share/emoji.txt
+│   ├── .local/share/fonts/   # Dancing Script (lock/greeter font)
 │   └── wallpaper/         # default wallpaper set (w1 is the default)
 ├── system/                # root-only helpers (greeter install, performance tweaks, ...)
 ├── deps/                  # package lists + component manifest for install.sh
@@ -88,8 +89,9 @@ choices. The installer still understands other distro names if you add
 
 - A default wallpaper set ships in `wallpaper/` (w1 is the default and is
   seeded to `~/wallpaper.jpg`). `Super+Shift+T` picks another one.
-- Install the fonts if your distro doesn't have them: JetBrains Mono Nerd Font
-  and Dancing Script.
+- Fonts: JetBrains Mono Nerd Font is in the base package list; Dancing Script
+  ships in `.local/share/fonts/` (used by the lock/greeter screens) and the
+  installer refreshes the font cache for you.
 - Login screen: `sudo system/install-hyprlogin.sh` switches greetd to
   hyprlogin and installs the generated theme (it backs up the old config).
 - Optional: `system/logind-lid.conf` if you don't want the laptop to suspend

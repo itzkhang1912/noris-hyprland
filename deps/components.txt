@@ -18,7 +18,7 @@ foot|Terminal theme (foot)|.config/foot|
 gtklock|Alternative locker|.config/gtklock|gtklock
 wlogout|Power menu|.config/wlogout|wlogout
 greeter|Login screen (greetd + hyprlogin)|.config/greetd .config/hyprlogin|greetd hyprlogin
-theming|matugen palette + GTK/Qt colours|.config/matugen .config/gtk-3.0 .config/gtk-4.0 .config/qt6ct|matugen imagemagick ffmpeg qt6ct qt6-svg qt6-declarative
+theming|matugen palette + GTK/Qt colours + Dancing Script font|.config/matugen .config/gtk-3.0 .config/gtk-4.0 .config/qt6ct .local/share/fonts|matugen imagemagick ffmpeg qt6ct qt6-svg qt6-declarative
 shell|Prompt, fastfetch, bashrc|.bashrc .bash_profile .config/starship.toml .config/fastfetch|starship fastfetch
 helpers|Helper scripts in ~/.local/bin|.local/bin|
 wallpapers|Default wallpaper set|wallpaper|

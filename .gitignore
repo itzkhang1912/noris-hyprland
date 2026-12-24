@@ -16,8 +16,10 @@
 *.docx
 *.zip
 
-# default wallpaper set (curated, small)
+# curated assets shipped with the setup
 !home/wallpaper/*.jpg
+!home/.local/share/fonts/*.otf
+!docs/*.png
 
 # generated / backup
 background-blur.jpg

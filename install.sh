@@ -166,7 +166,7 @@ show_logo() {
     else
         swatches='● ● ● ● ●'
     fi
-    printf '  %s  %snoris-hyprland%s · hyprland rice installer\n' \
+    printf '  %s  %snoris-hyprland%s · Hyprland setup\n' \
         "$swatches" "$C_BOLD" "$C_RST"
     printf '  %s%s · %s@%s · %s%s\n' "$C_DIM" "$DISTRO" \
         "${USER:-user}" "${HOSTNAME:-$(uname -n 2>/dev/null || echo unknown)}" \
@@ -490,7 +490,7 @@ box_line() {  # box_line <max> <text, may contain colour codes>
 
 choose_mode() {
     local -a items=(
-        "${C_GRN}1)${C_RST} Full setup      every component and the base package list (the rice as-is)"
+        "${C_GRN}1)${C_RST} Full setup      every component and the base package list (default)"
         "${C_CYN}2)${C_RST} Custom          pick the components and the packages you want"
         "3) Configs only    copy the configs, install no packages"
         "4) Packages only   install packages, copy no files"
@@ -590,7 +590,7 @@ select_components() {
     fi
 
     warn "Cherry-picking components: they are tuned to work as one setup."
-    warn "Mixing them into an existing rice can break keybinds and theming -"
+    warn "Mixing them into an existing setup can break keybinds and theming -"
     warn "fork this repo and turn it into your own dotfiles instead."
 }
 

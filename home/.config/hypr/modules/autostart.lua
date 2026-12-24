@@ -16,7 +16,6 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("wl-paste --type text --watch cliphist store")  -- Clipboard history
     hl.exec_cmd("wl-paste --type image --watch cliphist store") -- Clipboard images
     hl.exec_cmd("systemctl --user start polkit-agent.service")  -- GUI auth agent (rofi UI)
-    hl.exec_cmd("fcitx5 -d")                                -- Input method daemon
 
     hl.exec_cmd("mako")                                    -- Notification daemon
 end)

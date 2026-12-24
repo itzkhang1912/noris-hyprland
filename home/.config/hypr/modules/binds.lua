@@ -23,9 +23,6 @@ hl.bind(mm .. " + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-caro
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-cycle.sh next active"), { repeating = true })
 hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.launcher .. " keys"))
 
--- Toggle input method (English <-> Vietnamese) globally, like Win+Space
-hl.bind(mm .. " + space", hl.dsp.exec_cmd("fcitx5-remote -t"))
-
 -- Task manager (Ctrl+Shift+Esc, like Windows)
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(vars.taskManager))
 

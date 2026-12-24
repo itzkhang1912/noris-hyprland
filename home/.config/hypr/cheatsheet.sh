@@ -48,7 +48,6 @@ SUPER + V                Clipboard history
 SUPER + .                Emoji picker
 SUPER + SHIFT + S        Screenshot region
 SUPER + SHIFT + T        Wallpaper / theme picker
-SUPER + SPACE            Toggle keyboard language (fcitx5)
 ── Media ────────────────────────────
 XF86 volume / brightness keys
 XF86 play / next / prev

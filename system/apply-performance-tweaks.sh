@@ -71,7 +71,7 @@ echo "== 3. earlyoom: never kill the session, prefer the biggest hog =="
 earlyoom_file=/etc/default/earlyoom
 backup "$earlyoom_file"
 sed -i 's/^EARLYOOM_ARGS=/# EARLYOOM_ARGS=/' "$earlyoom_file"
-avoid="(^|/)(init|systemd|Xorg|sshd|Hyprland|fcitx5)\$"
+avoid="(^|/)(init|systemd|Xorg|sshd|Hyprland)\$"
 cat >> "$earlyoom_file" <<EOF
 EARLYOOM_ARGS="-r 3600 -n -m $EARLYOOM_MIN_AVAIL -s $EARLYOOM_MIN_SWAP --avoid '$avoid'"
 EOF

@@ -105,7 +105,6 @@ base||bluez||BlueZ
 base||bluez-utils||BlueZ utils
 base||power-profiles-daemon||Power profiles
 base||upower||UPower
-base||fcitx5||Fcitx5
 base||starship||Starship
 base||fastfetch||Fastfetch
 base||ttf-jetbrains-mono-nerd||JetBrains Mono Nerd

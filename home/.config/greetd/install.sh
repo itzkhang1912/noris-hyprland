@@ -6,7 +6,7 @@ set -euo pipefail
 src="${1:-$HOME/.config/greetd}"
 stamp="$(date +%Y%m%d-%H%M%S)"
 
-# Follow the rice wallpaper if theme.sh has set one, else the staged copy.
+# Follow the current wallpaper if theme.sh has set one, else the staged copy.
 bg=""
 if [ -f "$HOME/wallpaper.jpg" ]; then
     bg="$HOME/wallpaper.jpg"

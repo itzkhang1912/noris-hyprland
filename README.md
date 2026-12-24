@@ -50,10 +50,11 @@ packages first.
 
 The first menu decides how much you take:
 
-- **Full setup** - every component plus the base package list: the rice as-is.
+- **Full setup** - every component plus the base package list: the default
+  setup.
 - **Custom** - pick only the components you want (waybar without rofi, shell
   only, ...). You get a warning first: the configs are tuned to work as one
-  setup, so cherry-picking them into an existing rice can break keybinds and
+  setup, so cherry-picking them into an existing setup can break keybinds and
   theming - fork the repo and turn it into your own dotfiles instead.
 - **Configs only** - copy files, install nothing (`--no-packages`).
 - **Packages only** - install packages, touch no files (`--no-configs`).

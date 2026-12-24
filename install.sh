@@ -94,43 +94,66 @@ add_pkg() {
     PKGS+=("$p")
 }
 
-install_pkg() {
-    local p="$1"
-    if pkg_installed "$p"; then
-        log "have     $p"
-        return 0
+# Install everything that was queued in one batched run: a single sudo
+# prompt, one pacman transaction and one AUR transaction instead of a
+# prompt and a transaction per package.
+install_packages() {
+    local p helper=""
+    local -a repo=() aur=() other=()
+
+    for p in "${PKGS[@]}"; do
+        if pkg_installed "$p"; then
+            log "have     $p"
+            continue
+        fi
+        case "$DISTRO" in
+            arch)
+                if pacman -Si "$p" >/dev/null 2>&1; then
+                    repo+=("$p")
+                elif command -v yay >/dev/null 2>&1 && yay -Si "$p" >/dev/null 2>&1; then
+                    aur+=("$p")
+                elif command -v paru >/dev/null 2>&1 && paru -Si "$p" >/dev/null 2>&1; then
+                    aur+=("$p")
+                else
+                    log "skip     $p (not in repo or AUR)"
+                fi
+                ;;
+            debian|fedora|void)
+                other+=("$p")
+                ;;
+            *)
+                log "skip     $p (unsupported distro)"
+                ;;
+        esac
+    done
+
+    ((${#repo[@]} + ${#aur[@]} + ${#other[@]})) || return 0
+
+    log ""
+    if ((${#repo[@]})) || ((${#other[@]})); then
+        log "sudo     one prompt covers everything below"
+        sudo -v
     fi
-    case "$DISTRO" in
-        arch)
-            if pacman -Si "$p" >/dev/null 2>&1; then
-                log "install  $p (repo)"
-                sudo pacman -S --needed "$p"
-            elif command -v yay >/dev/null 2>&1 && yay -Si "$p" >/dev/null 2>&1; then
-                log "install  $p (AUR)"
-                yay -S --needed "$p"
-            elif command -v paru >/dev/null 2>&1 && paru -Si "$p" >/dev/null 2>&1; then
-                log "install  $p (AUR)"
-                paru -S --needed "$p"
-            else
-                log "skip     $p (not in repo or AUR)"
-            fi
-            ;;
-        debian)
-            log "install  $p (apt)"
-            sudo apt-get install "$p"
-            ;;
-        fedora)
-            log "install  $p (dnf)"
-            sudo dnf install "$p"
-            ;;
-        void)
-            log "install  $p (xbps)"
-            sudo xbps-install "$p"
-            ;;
-        *)
-            log "skip     $p (unsupported distro)"
-            ;;
-    esac
+    if ((${#repo[@]})); then
+        log "install  ${#repo[@]} package(s), one pacman transaction"
+        sudo pacman -S --needed "${repo[@]}"
+    fi
+    if ((${#aur[@]})); then
+        if command -v yay >/dev/null 2>&1; then
+            helper=yay
+        elif command -v paru >/dev/null 2>&1; then
+            helper=paru
+        fi
+        log "install  ${#aur[@]} AUR package(s) with $helper"
+        "$helper" -S --needed "${aur[@]}"
+    fi
+    if ((${#other[@]})); then
+        case "$DISTRO" in
+            debian) log "install  ${#other[@]} package(s) with apt";  sudo apt-get install "${other[@]}" ;;
+            fedora) log "install  ${#other[@]} package(s) with dnf";  sudo dnf install "${other[@]}" ;;
+            void)   log "install  ${#other[@]} package(s) with xbps"; sudo xbps-install "${other[@]}" ;;
+        esac
+    fi
 }
 
 cat_items() {
@@ -159,7 +182,9 @@ detect_cmd() {
     local line pkg cmd label first
     for line in "$@"; do
         IFS='|' read -r pkg cmd label <<< "$line"
-        [[ -n "$cmd" ]] || continue
+        # Entries like the editors ship no command field - fall back to the
+        # package name so `command -v` can still find them.
+        [[ -n "$cmd" ]] || cmd="$pkg"
         first="$cmd"
         [[ "$first" == tui:* ]] && first="${first#tui:}"
         first="${first%% *}"
@@ -205,7 +230,8 @@ choose_one() {
 
     if [[ "$ans" =~ ^[0-9]+$ ]] && ((ans >= 1 && ans <= ${#lines[@]})); then
         IFS='|' read -r pkg cmd label <<< "${lines[$((ans - 1))]}"
-        if [[ -n "$cmd" ]]; then APPS["$(vars_key "$key")"]="$(resolve_cmd "$cmd")"; fi
+        [[ -n "$cmd" ]] || cmd="$pkg"
+        APPS["$(vars_key "$key")"]="$(resolve_cmd "$cmd")"
         if ! pkg_installed "$pkg"; then add_pkg "$pkg"; fi
     else
         local found
@@ -276,9 +302,7 @@ if ((${#PKGS[@]})); then
         log "Would install: ${PKGS[*]}"
     else
         log ""
-        for p in "${PKGS[@]}"; do
-            install_pkg "$p"
-        done
+        install_packages
     fi
 fi
 
@@ -314,14 +338,40 @@ elif has_existing; then
     fi
 fi
 
+# Escape a string used on the right-hand side of a sed s/// replacement, so a
+# $HOME containing &, \ or the | delimiter cannot corrupt the rewrite.
+sed_repl_escape() {
+    printf '%s' "$1" | sed -e 's/[\\&|]/\\&/g'
+}
+
+# Print a source file as it would be installed: text files get the author's
+# /home/khang path rewritten to this machine's $HOME, everything else is
+# copied byte for byte.
+render_src() {
+    if grep -Iq '^' "$1" && grep -q '/home/khang' "$1"; then
+        sed "s|/home/khang|$(sed_repl_escape "$HOME")|g" "$1"
+    else
+        cat "$1"
+    fi
+}
+
+# A staged file left behind by an interrupted run is cleaned up on exit.
+STAGED=""
+cleanup_staged() {
+    if [[ -n "$STAGED" && -e "$STAGED" ]]; then
+        rm -f "$STAGED"
+    fi
+}
+trap cleanup_staged EXIT
+
 copy_one() {
     local src="$1"
     local rel="${src#"$DOTFILES/home/"}"
     local dst="$HOME/$rel"
 
-    mkdir -p "$(dirname "$dst")"
-
-    if [[ -e "$dst" ]] && cmp -s "$src" "$dst"; then
+    # Compare against the content we would actually write, so the path
+    # rewrite does not make the same file look changed on every re-run.
+    if [[ -e "$dst" ]] && cmp -s <(render_src "$src") "$dst"; then
         log "same     $rel"
         return 0
     fi
@@ -333,7 +383,14 @@ copy_one() {
             replace) action=replace ;;
             ask)
                 local a
-                read -rp "  $rel exists - [k]eep / [b]ackup+replace / [r]eplace? " a || a=b
+                if ((DRY)); then
+                    # A dry run must not block on a question about a change
+                    # it is not going to make - report and use the default.
+                    log "would ask $rel (default: backup+replace)"
+                    a=""
+                else
+                    read -rp "  $rel exists - [k]eep / [b]ackup+replace / [r]eplace? " a || a=b
+                fi
                 case "${a:-b}" in
                     k|K) log "keep     $rel"; return 0 ;;
                     r|R) action=replace ;;
@@ -359,11 +416,21 @@ copy_one() {
         return 0
     fi
 
-    if grep -Iq '^' "$src"; then
-        sed "s|/home/khang|$HOME|g" "$src" > "$dst"
-    else
-        cp -a "$src" "$dst"
+    mkdir -p "$(dirname "$dst")"
+
+    # Stage next to the target and move it into place: a crash mid-write must
+    # never leave a truncated config, and chmod --reference keeps the
+    # executable bit (a bare `sed > dst` recreates every script as 0644,
+    # which broke ~/.local/bin and the rofi/cmd-polkit scripts on fresh
+    # installs).
+    STAGED="${dst}.tmp.$$"
+    if ! render_src "$src" > "$STAGED"; then
+        log "error    $rel (could not be written)"
+        return 1
     fi
+    chmod --reference="$src" "$STAGED"
+    mv -f "$STAGED" "$dst"
+    STAGED=""
     log "install  $rel"
 }
 

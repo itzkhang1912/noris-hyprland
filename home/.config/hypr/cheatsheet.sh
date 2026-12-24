@@ -5,12 +5,25 @@ set -uo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$script_dir/ui.sh"
 
+# App choices written by install.sh, so the sheet names what is really bound.
+apps_conf="$script_dir/apps.conf"
+[ -r "$apps_conf" ] && . "$apps_conf"
+short() { basename "${1##* }"; }   # "foot -e nvim" -> nvim, "kitty" -> kitty
+
+term=$(short "${terminal:-foot}")
+brw=$(short "${browser:-helium-browser}")
+fm=$(short "${fileManager:-thunar}")
+ed=$(short "${editor:-nvim}")
+tm=$(short "${taskManager:-resources}")
+
 list=$(
-    cat <<'EOF'
+    cat <<EOF
 ── Apps ─────────────────────────────
-SUPER + T                Terminal (foot)
-SUPER + B                Browser (Helium)
-SUPER + E                File manager (Thunar)
+SUPER + T                Terminal ($term)
+SUPER + B                Browser ($brw)
+SUPER + E                File manager ($fm)
+SUPER + SHIFT + E        Edit Hyprland config ($ed)
+CTRL + SHIFT + ESC       Task manager ($tm)
 SUPER + A                App launcher (sidebar)
 TAP Super                Toggle the launcher
 SUPER + /                This cheatsheet

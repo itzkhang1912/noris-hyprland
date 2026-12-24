@@ -159,7 +159,7 @@ install_packages() {
 cat_items() {
     local cat="$1"
     [[ -r "$DEPS_FILE" ]] || return 0
-    awk -F'|' -v c="$cat" '!/^#/ && NF >= 3 && $1 == c { print $2"|"$3"|"$4 }' "$DEPS_FILE"
+    awk -F'|' -v c="$cat" '!/^#/ && NF >= 5 && $1 == c { print $2"|"$3"|"$4"|"$5 }' "$DEPS_FILE"
 }
 
 resolve_cmd() {
@@ -179,9 +179,9 @@ resolve_cmd() {
 }
 
 detect_cmd() {
-    local line pkg cmd label first
+    local line group pkg cmd label first
     for line in "$@"; do
-        IFS='|' read -r pkg cmd label <<< "$line"
+        IFS='|' read -r group pkg cmd label <<< "$line"
         # Entries like the editors ship no command field - fall back to the
         # package name so `command -v` can still find them.
         [[ -n "$cmd" ]] || cmd="$pkg"
@@ -199,6 +199,7 @@ detect_cmd() {
 vars_key() {
     case "$1" in
         filemanager) printf 'fileManager' ;;
+        taskmanager) printf 'taskManager' ;;
         *)           printf '%s' "$1" ;;
     esac
 }
@@ -210,12 +211,17 @@ choose_one() {
     ((${#lines[@]})) || return 0
 
     printf '\n── %s ──\n' "$title"
-    local i=1 line pkg cmd label mark
+    local i=1 line group pkg cmd label mark last_group=""
     for line in "${lines[@]}"; do
-        IFS='|' read -r pkg cmd label <<< "$line"
+        IFS='|' read -r group pkg cmd label <<< "$line"
+        # Headings come from the group column (Chromium-based, GUI, TUI, ...).
+        if [[ -n "$group" && "$group" != "$last_group" ]]; then
+            printf '    %s\n' "$group"
+            last_group="$group"
+        fi
         mark=""
         pkg_installed "$pkg" && mark="  [installed]"
-        printf '  %2d) %-24s %s%s\n' "$i" "$label" "$pkg" "$mark"
+        printf '  %2d) %-26s %s%s\n' "$i" "$label" "$pkg" "$mark"
         i=$((i + 1))
     done
     printf '   0) Keep the current one\n'
@@ -229,7 +235,7 @@ choose_one() {
     ans="${ans:-0}"
 
     if [[ "$ans" =~ ^[0-9]+$ ]] && ((ans >= 1 && ans <= ${#lines[@]})); then
-        IFS='|' read -r pkg cmd label <<< "${lines[$((ans - 1))]}"
+        IFS='|' read -r group pkg cmd label <<< "${lines[$((ans - 1))]}"
         [[ -n "$cmd" ]] || cmd="$pkg"
         APPS["$(vars_key "$key")"]="$(resolve_cmd "$cmd")"
         if ! pkg_installed "$pkg"; then add_pkg "$pkg"; fi
@@ -253,9 +259,9 @@ choose_extra() {
     ((${#lines[@]})) || return 0
 
     local -a pkgs=()
-    local line pkg cmd label
+    local line group pkg cmd label
     for line in "${lines[@]}"; do
-        IFS='|' read -r pkg cmd label <<< "$line"
+        IFS='|' read -r group pkg cmd label <<< "$line"
         pkgs+=("$pkg")
     done
 
@@ -291,6 +297,7 @@ if ((!NO_PKGS)); then
         choose_one terminal      "Terminal"
         choose_one filemanager   "File manager"
         choose_one editor        "Text editor"
+        choose_one taskmanager   "Task manager"
         choose_extra archive     "Archive tools (recommended)" y
         choose_extra base        "Base desktop packages" n
     fi
@@ -438,19 +445,48 @@ while IFS= read -r -d '' file; do
     copy_one "$file"
 done < <(find "$DOTFILES/home" -type f -print0 | sort -z)
 
-patch_vars() {
+# Write the chosen apps to ~/.config/hypr/apps.conf: one small file that is
+# shell-sourceable (rofi misc menu, cheatsheet) and is read by
+# modules/vars.lua, so every consumer sees the same choices. Keys nobody
+# picked this run keep the value already in the file.
+patch_apps() {
     ((DRY)) && return 0
-    local f="$HOME/.config/hypr/modules/vars.lua"
-    [[ -f "$f" ]] || return 0
-    local key val
-    for key in browser terminal fileManager; do
-        val="${APPS[$key]:-}"
-        [[ -n "$val" ]] || continue
-        sed -i -E "s|^([[:space:]]*$key[[:space:]]*=[[:space:]]*).*|\1\"$val\",|" "$f"
-        log "set      $key = $val"
+    local f="$HOME/.config/hypr/apps.conf"
+    local -a order=(terminal browser fileManager editor taskManager)
+    local -A cur=()
+    local line k v
+
+    if [[ -r "$f" ]]; then
+        while IFS= read -r line; do
+            [[ "$line" =~ ^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]] || continue
+            k="${BASH_REMATCH[1]}"
+            v="${BASH_REMATCH[2]}"
+            v="${v#\"}"; v="${v%\"}"
+            v="${v#\'}"; v="${v%\'}"
+            cur["$k"]="$v"
+        done < "$f"
+    fi
+
+    for k in "${order[@]}"; do
+        if [[ -n "${APPS[$k]:-}" ]]; then
+            cur["$k"]="${APPS[$k]}"
+        fi
     done
+
+    ((${#cur[@]})) || return 0
+
+    {
+        printf '# App choices - written by install.sh, safe to edit by hand.\n'
+        printf '# Read by modules/vars.lua (Hyprland) and by the shell scripts.\n'
+        for k in "${order[@]}"; do
+            if [[ -n "${cur[$k]:-}" ]]; then
+                printf '%s="%s"\n' "$k" "${cur[$k]}"
+            fi
+        done
+    } > "$f"
+    log "apps     $f"
 }
-patch_vars
+patch_apps
 
 if ((!DRY)); then
     find "$HOME/.config/hypr" "$HOME/.config/gtklock" "$HOME/.config/greetd" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true

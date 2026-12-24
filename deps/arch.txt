@@ -1,116 +1,139 @@
-# category|package|command|label
-# command is only used for browser/terminal/filemanager (written into vars.lua)
-# tui:NAME means "run NAME inside the chosen terminal"
+# category|group|package|command|label
+#
+# category  menu this entry belongs to (browser, terminal, filemanager,
+#           editor, taskmanager, archive, base)
+# group     optional heading inside the menu (Chromium-based, GUI, TUI, ...)
+# package   what gets installed (pacman/yay name)
+# command   what runs: written to ~/.config/hypr/apps.conf for the
+#           browser/terminal/filemanager/editor/taskmanager choices.
+#           tui:NAME runs NAME inside the chosen terminal.
+# label     what you read in the menu
+#
+# An empty group means the menu shows one flat list.
 
-browser|helium-browser-bin|helium-browser|Helium (Chromium)
-browser|thorium-browser-avx2-bin|thorium-browser-avx2|Thorium (Chromium)
-browser|firefox|firefox|Firefox
-browser|chromium|chromium|Chromium
-browser|brave-bin|brave|Brave (Chromium)
-browser|google-chrome|google-chrome|Google Chrome (Chromium)
-browser|ungoogled-chromium|ungoogled-chromium|ungoogled-chromium
-browser|librewolf|librewolf|LibreWolf (Firefox)
-browser|zen-browser-bin|zen-browser|Zen (Firefox)
-browser|floorp-bin|floorp|Floorp (Firefox)
-browser|tor-browser|tor-browser|Tor Browser (Firefox)
-browser|epiphany|epiphany|GNOME Web
-browser|qutebrowser|qutebrowser|qutebrowser (Qt)
-browser|falkon|falkon|Falkon (Qt)
+# ---------------------------------------------------------------- browsers
+browser|Chromium-based|helium-browser-bin|helium-browser|Helium (Chromium)
+browser|Chromium-based|thorium-browser-avx2-bin|thorium-browser-avx2|Thorium (Chromium)
+browser|Chromium-based|chromium|chromium|Chromium
+browser|Chromium-based|brave-bin|brave|Brave (Chromium)
+browser|Chromium-based|google-chrome|google-chrome|Google Chrome (Chromium)
+browser|Firefox-based|firefox|firefox|Firefox
+browser|Firefox-based|floorp-bin|floorp|Floorp (Firefox)
+browser|Firefox-based|zen-browser-bin|zen-browser|Zen (Firefox)
+browser|DeGoogled / privacy|ungoogled-chromium|ungoogled-chromium|ungoogled-chromium
+browser|DeGoogled / privacy|librewolf|librewolf|LibreWolf (Firefox)
+browser|DeGoogled / privacy|tor-browser|tor-browser|Tor Browser (Firefox)
+browser|Other engines|epiphany|epiphany|GNOME Web (WebKit)
+browser|Other engines|qutebrowser|qutebrowser|qutebrowser (WebKit)
+browser|Other engines|falkon|falkon|Falkon (Qt)
 
-terminal|kitty|kitty|Kitty
-terminal|ghostty|ghostty|Ghostty
-terminal|foot|foot|Foot
-terminal|alacritty|alacritty|Alacritty
-terminal|wezterm|wezterm|WezTerm
-terminal|konsole|konsole|Konsole
-terminal|gnome-terminal|gnome-terminal|GNOME Terminal
-terminal|xfce4-terminal|xfce4-terminal|Xfce Terminal
-terminal|terminator|terminator|Terminator
-terminal|rxvt-unicode|urxvt|urxvt
-terminal|xterm|xterm|xterm
+# --------------------------------------------------------------- terminals
+terminal||kitty|kitty|Kitty
+terminal||ghostty|ghostty|Ghostty
+terminal||foot|foot|Foot
+terminal||alacritty|alacritty|Alacritty
+terminal||wezterm|wezterm|WezTerm
+terminal||konsole|konsole|Konsole
+terminal||gnome-terminal|gnome-terminal|GNOME Terminal
+terminal||xfce4-terminal|xfce4-terminal|Xfce Terminal
+terminal||terminator|terminator|Terminator
+terminal||rxvt-unicode|urxvt|urxvt
+terminal||xterm|xterm|xterm
 
-filemanager|thunar|thunar|Thunar (GUI)
-filemanager|dolphin|dolphin|Dolphin (GUI)
-filemanager|nautilus|nautilus|Nautilus (GUI)
-filemanager|nemo|nemo|Nemo (GUI)
-filemanager|pcmanfm-qt|pcmanfm-qt|PCManFM-Qt (GUI)
-filemanager|pcmanfm|pcmanfm|PCManFM (GUI)
-filemanager|caja|caja|Caja (GUI)
-filemanager|krusader|krusader|Krusader (GUI)
-filemanager|doublecmd-qt|doublecmd-qt|Double Commander (GUI)
-filemanager|yazi|tui:yazi|Yazi (TUI)
-filemanager|nnn|tui:nnn|nnn (TUI)
-filemanager|ranger|tui:ranger|ranger (TUI)
-filemanager|lf|tui:lf|lf (TUI)
-filemanager|mc|tui:mc|Midnight Commander (TUI)
+# ---------------------------------------------------------- file managers
+filemanager|GUI|thunar|thunar|Thunar
+filemanager|GUI|dolphin|dolphin|Dolphin
+filemanager|GUI|nautilus|nautilus|Nautilus
+filemanager|GUI|nemo|nemo|Nemo
+filemanager|GUI|pcmanfm-qt|pcmanfm-qt|PCManFM-Qt
+filemanager|GUI|pcmanfm|pcmanfm|PCManFM
+filemanager|GUI|caja|caja|Caja
+filemanager|GUI|krusader|krusader|Krusader
+filemanager|GUI|doublecmd-qt|doublecmd-qt|Double Commander
+filemanager|TUI|yazi|tui:yazi|Yazi
+filemanager|TUI|nnn|tui:nnn|nnn
+filemanager|TUI|ranger|tui:ranger|ranger
+filemanager|TUI|lf|tui:lf|lf
+filemanager|TUI|mc|tui:mc|Midnight Commander
 
-editor|mousepad||Mousepad
-editor|gnome-text-editor||GNOME Text Editor
-editor|kate||Kate
-editor|gedit||gedit
-editor|geany||Geany
-editor|code||VS Code
-editor|zed||Zed
-editor|sublime-text||Sublime Text
-editor|neovim||Neovim (TUI)
-editor|helix||Helix (TUI)
-editor|micro||micro (TUI)
+# ---------------------------------------------------------- text editors
+editor|GUI|mousepad|mousepad|Mousepad
+editor|GUI|gnome-text-editor|gnome-text-editor|GNOME Text Editor
+editor|GUI|kate|kate|Kate
+editor|GUI|gedit|gedit|gedit
+editor|GUI|geany|geany|Geany
+editor|GUI|code|code|VS Code
+editor|GUI|zed|zed|Zed
+editor|GUI|sublime-text|sublime_text|Sublime Text
+editor|TUI|neovim|tui:nvim|Neovim
+editor|TUI|helix|tui:helix|Helix
+editor|TUI|micro|tui:micro|micro
 
-archive|7zip||7-Zip
-archive|unzip||unzip
-archive|zip||zip
-archive|unrar||unrar
-archive|file-roller||File Roller
+# --------------------------------------------------------- task managers
+taskmanager|GUI|resources|resources|Resources (GTK)
+taskmanager|GUI|mission-center|mission-center|Mission Center
+taskmanager|GUI|gnome-system-monitor|gnome-system-monitor|GNOME System Monitor
+taskmanager|GUI|xfce4-taskmanager|xfce4-taskmanager|Xfce Task Manager
+taskmanager|TUI|btop|tui:btop|btop
+taskmanager|TUI|htop|tui:htop|htop
+taskmanager|TUI|gotop|tui:gotop|gotop (AUR)
 
-base|hyprland||Hyprland
-base|hypridle||Hypridle
-base|hyprlock||Hyprlock
-base|uwsm||UWSM
-base|xdg-desktop-portal-hyprland||XDG portal
-base|polkit||Polkit
-base|rofi-polkit-agent-git||Polkit agent (rofi UI)
-base|waybar||Waybar
-base|mako||Mako
-base|wlogout||wlogout
-base|swaybg||swaybg
-base|pipewire||PipeWire
-base|pipewire-pulse||PipeWire Pulse
-base|wireplumber||Wireplumber
-base|networkmanager||NetworkManager
-base|bluez||BlueZ
-base|bluez-utils||BlueZ utils
-base|power-profiles-daemon||Power profiles
-base|upower||UPower
-base|fcitx5||Fcitx5
-base|starship||Starship
-base|fastfetch||Fastfetch
-base|ttf-jetbrains-mono-nerd||JetBrains Mono Nerd
-base|qt6ct||Qt6ct
-base|qt6-svg||Qt6 SVG
-base|qt6-declarative||Qt6 Declarative
-base|matugen||Matugen
-base|imagemagick||ImageMagick
-base|ffmpeg||FFmpeg
-base|wl-clipboard||wl-clipboard
-base|cliphist||cliphist
-base|wtype||wtype
-base|grim||grim
-base|slurp||slurp
-base|satty||satty
-base|brightnessctl||brightnessctl
-base|playerctl||playerctl
-base|pavucontrol||pavucontrol
-base|gtklock||gtklock
-base|rofi||Rofi
-base|greetd||greetd (login manager)
-base|hyprlogin||Hyprlogin greeter
-base|libnotify||libnotify (notify-send)
-base|python||Python (carousel/OSD scripts)
-base|python-gobject||PyGObject
+# ----------------------------------------------------------------- extras
+archive||7zip||7-Zip
+archive||unzip||unzip
+archive||zip||zip
+archive||unrar||unrar
+archive||file-roller||File Roller
+
+# ------------------------------------------------------------------- base
+base||hyprland||Hyprland
+base||hypridle||Hypridle
+base||hyprlock||Hyprlock
+base||uwsm||UWSM
+base||xdg-desktop-portal-hyprland||XDG portal
+base||polkit||Polkit
+base||rofi-polkit-agent-git||Polkit agent (rofi UI)
+base||waybar||Waybar
+base||mako||Mako
+base||wlogout||wlogout
+base||swaybg||swaybg
+base||pipewire||PipeWire
+base||pipewire-pulse||PipeWire Pulse
+base||wireplumber||Wireplumber
+base||networkmanager||NetworkManager
+base||bluez||BlueZ
+base||bluez-utils||BlueZ utils
+base||power-profiles-daemon||Power profiles
+base||upower||UPower
+base||fcitx5||Fcitx5
+base||starship||Starship
+base||fastfetch||Fastfetch
+base||ttf-jetbrains-mono-nerd||JetBrains Mono Nerd
+base||qt6ct||Qt6ct
+base||qt6-svg||Qt6 SVG
+base||qt6-declarative||Qt6 Declarative
+base||matugen||Matugen
+base||imagemagick||ImageMagick
+base||ffmpeg||FFmpeg
+base||wl-clipboard||wl-clipboard
+base||cliphist||cliphist
+base||wtype||wtype
+base||grim||grim
+base||slurp||slurp
+base||satty||satty
+base||brightnessctl||brightnessctl
+base||playerctl||playerctl
+base||pavucontrol||pavucontrol
+base||gtklock||gtklock
+base||rofi||Rofi
+base||greetd||greetd (login manager)
+base||hyprlogin||Hyprlogin greeter
+base||libnotify||libnotify (notify-send)
+base||python||Python (carousel/OSD scripts)
+base||python-gobject||PyGObject
 # optional low-RAM extras - uncomment on 8 GB or less:
-#base|earlyoom||earlyoom
-#base|zram-generator||zram-generator (compressed swap)
-base|xwayland-satellite||Xwayland for ONLYOFFICE
+#base||earlyoom||earlyoom
+#base||zram-generator||zram-generator (compressed swap)
 # Hardware video decode (pick yours):
 # Intel iGPU -> intel-media-driver · AMD -> mesa (already listed) · NVIDIA -> nvidia-vaapi-driver (AUR)
-#base|intel-media-driver||Intel VA-API driver
+#base||intel-media-driver||Intel VA-API driver

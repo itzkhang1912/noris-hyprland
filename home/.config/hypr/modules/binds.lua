@@ -10,6 +10,8 @@ hl.bind(mm .. " + T", hl.dsp.exec_cmd(vars.terminal))
 hl.bind(mm .. " + B", hl.dsp.exec_cmd(vars.browser))
 hl.bind(mm .. " + E", hl.dsp.exec_cmd(vars.fileManager))
 hl.bind(mm .. " + A", hl.dsp.exec_cmd(vars.launcher))
+-- Edit the Hyprland config in the editor chosen at install time
+hl.bind(mm .. " + SHIFT + E", hl.dsp.exec_cmd(vars.editor .. " " .. vars.home .. "/.config/hypr/hyprland.lua"))
 
 -- Tap Super alone to toggle the launcher. Release bind: SUPER + <key> combos
 -- still work normally. pkill -x so it never matches power-profiles-daemon.
@@ -25,7 +27,7 @@ hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.launcher .. " keys"))
 hl.bind(mm .. " + space", hl.dsp.exec_cmd("fcitx5-remote -t"))
 
 -- Task manager (Ctrl+Shift+Esc, like Windows)
-hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("resources"))
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(vars.taskManager))
 
 -- Window management
 hl.bind(mm .. " + Q",        hl.dsp.window.close())

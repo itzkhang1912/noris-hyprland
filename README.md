@@ -47,7 +47,9 @@ packages first.
 
 You choose:
 
-- browser, terminal, file manager and text editor (or keep what you have)
+- browser (grouped: Chromium-based / Firefox-based / DeGoogled & privacy /
+  other engines), terminal, file manager (GUI or TUI), text editor (GUI or
+  TUI) and task manager (GUI or TUI) - or keep what you have
 - archive tools and the base desktop packages (yes/no)
 - what to do with existing config files: backup+replace (default), keep yours,
   replace, or ask per file
@@ -55,8 +57,11 @@ You choose:
 Flags: `--dry-run`, `--no-packages`, `--keep-existing`, `--defaults`,
 `--distro=NAME`, `--help`.
 
-Package lists live in `deps/arch.txt` as `category|package|command|label`.
-The installer still understands other distro names if you add
+Package lists live in `deps/arch.txt` as
+`category|group|package|command|label`: `group` is the heading shown inside
+a menu (Chromium-based, DeGoogled / privacy, GUI, TUI, ...), and `command`
+is what gets launched for the browser/terminal/filemanager/editor/taskmanager
+choices. The installer still understands other distro names if you add
 `deps/<distro>.txt` yourself, but only Arch ships here.
 
 ## After installing
@@ -71,6 +76,10 @@ The installer still understands other distro names if you add
   when the lid closes.
 - If you remove Plasma: `qt6ct` is installed by the base package list and
   `QT_QPA_PLATFORMTHEME=qt6ct` is set in `env.lua`.
+- Your app picks land in `~/.config/hypr/apps.conf` - edit it by hand any
+  time; `modules/vars.lua`, the rofi misc menu and the cheatsheet all read
+  that one file. `Super+Shift+E` opens the Hyprland config in your editor
+  and `Ctrl+Shift+Esc` opens your task manager.
 
 ## Theming
 

@@ -5,13 +5,35 @@ local home = (os and os.getenv("HOME")) or "/home/khang"
 
 local vars = {
     home        = home,
+    launcher    = home .. "/.config/hypr/launcher.sh",
+    wallpaper   = home .. "/wallpaper.jpg",
+    mainMod     = "META",
+}
+
+-- App choices live in ~/.config/hypr/apps.conf (written by install.sh and
+-- editable by hand): shell scripts source the same file, so Hyprland, the
+-- rofi misc menu and the cheatsheet always agree on what runs.
+for k, v in pairs({
     terminal    = "foot",
     fileManager = "thunar",
-    launcher    = home .. "/.config/hypr/launcher.sh",
     browser     = "helium-browser",
-    mainMod     = "META",
-    wallpaper   = home .. "/wallpaper.jpg",
-}
+    editor      = "foot -e nvim",
+    taskManager = "resources",
+}) do
+    vars[k] = v
+end
+
+local conf = io.open(home .. "/.config/hypr/apps.conf", "r")
+if conf then
+    for line in conf:lines() do
+        local k, v = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
+        if k and v and v ~= "" then
+            v = v:match('^"(.*)"$') or v:match("^'(.*)'$") or v
+            vars[k] = v
+        end
+    end
+    conf:close()
+end
 
 -- Catppuccin Mocha (single palette shared by the whole desktop)
 vars.colors = {

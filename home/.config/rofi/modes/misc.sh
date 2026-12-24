@@ -6,6 +6,12 @@ set -uo pipefail
 launcher="$HOME/.config/hypr/launcher.sh"
 shots_dir="$HOME/Pictures/Screenshots"
 
+# App choices written by install.sh - shell-sourceable, also read by
+# modules/vars.lua, so the menu launches the same task manager as
+# CTRL+SHIFT+Escape.
+apps_conf="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/apps.conf"
+[ -r "$apps_conf" ] && . "$apps_conf"
+
 reopen() { # reopen the launcher in another rofi mode
     ( sleep 0.25; setsid "$launcher" "$1" >/dev/null 2>&1 & )
 }
@@ -157,7 +163,7 @@ if [ "${ROFI_RETV:-0}" = 1 ] && [ $# -gt 0 ]; then
             ;;
         *"Task manager")
             # Detach: rofi only closes once this script returns.
-            ( setsid resources >/dev/null 2>&1 & )
+            ( setsid "${taskManager:-resources}" >/dev/null 2>&1 & )
             ;;
         *"Return")
             misc_menu

@@ -1,7 +1,7 @@
 -- Shared values for every Hyprland module.
 -- Lua locals do not cross module boundaries, so modules require() this table.
 
-local home = (os and os.getenv("HOME")) or "/home/khang"
+local home = (os and os.getenv("HOME")) or "{{USER_HOME}}"
 
 local vars = {
     home        = home,

@@ -15,7 +15,7 @@ configuration {
     display-keybinds:   "Keybinds";
     display-misc:        "Misc";
     display-power:       "Power";
-    modi:                "drun,clipboard:/home/khang/.config/rofi/modes/clipboard.sh,emoji:/home/khang/.config/rofi/modes/emoji.sh,keybinds:/home/khang/.config/rofi/modes/keybinds.sh,misc:/home/khang/.config/rofi/modes/misc.sh,power:/home/khang/.config/rofi/modes/power.sh";
+    modi:                "drun,clipboard:{{USER_HOME}}/.config/rofi/modes/clipboard.sh,emoji:{{USER_HOME}}/.config/rofi/modes/emoji.sh,keybinds:{{USER_HOME}}/.config/rofi/modes/keybinds.sh,misc:{{USER_HOME}}/.config/rofi/modes/misc.sh,power:{{USER_HOME}}/.config/rofi/modes/power.sh";
     /* Left/Right hop to the mode column instead of scrolling the list sideways */
     kb-row-left:         "";
     kb-row-right:        "";

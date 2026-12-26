@@ -87,15 +87,20 @@ handle() { # handle <capacity> <status>
             S[level]=0
             S[saved_profile]=""
         fi
+        if { [ "${status,,}" = full ] || [ "${status,,}" = fully-charged ] || [ "$capacity" -ge 100 ]; } && [ "${S[full]:-0}" != 1 ]; then
+            notify normal "Battery full - ${capacity}%" "You can unplug the charger"
+            S[full]=1
+        fi
         S[charging]=1
         save_state
         return 0
     fi
 
     if [ "${S[charging]:-}" = 1 ]; then
-        notify low "On battery" "${capacity}%"
+        notify low "Discharging - ${capacity}%" "Charger unplugged"
     fi
     S[charging]=0
+    S[full]=0
 
     if   [ "$capacity" -le 5 ];  then level=5
     elif [ "$capacity" -le 10 ]; then level=10

@@ -31,6 +31,9 @@ themed app, the rofi sidebar launcher and the **hyprlogin** login screen.
 │   ├── .local/share/fonts/   # Dancing Script (lock/greeter font)
 │   └── wallpaper/         # default wallpaper set (w1 is the default)
 ├── docs/                  # preview screenshots for this README (*.png allowed by .gitignore)
+├── lib/                   # installer helpers sourced by install.sh
+│   ├── packages.sh        #   package selection + install logic
+│   └── system_tweaks.sh   #   interactive system tweaks menu
 ├── system/                # root-only helpers (greeter install/upgrade, performance tweaks, ...)
 ├── deps/                  # package lists + component manifest for install.sh
 │   ├── arch.txt           #   category|group|package|command|label
@@ -78,9 +81,9 @@ runs use `--defaults` (full setup) or `--components=waybar,mako`.
   TUI) and task manager (GUI or TUI) - or keep what you have
 - archive tools and the base desktop packages (yes/no)
 - what to do with existing config files: backup+replace (default), keep yours,
-  replace, or ask per file
+  replace, or ask per file (with a diff option)
 
-Flags: `--dry-run`, `--components=A,B`, `--no-packages`, `--no-configs`,
+Flags: `--dry-run`, `--diff`, `--components=A,B`, `--no-packages`, `--no-configs`,
 `--keep-existing`, `--defaults`, `--distro=NAME`, `--help`.
 
 Package lists live in `deps/arch.txt` as
@@ -104,7 +107,9 @@ choices. The installer still understands other distro names if you add
   `--prune-backups` to keep only the 2 newest `.bak-*` files).
 - Optional: `system/logind-lid.conf` if you don't want the laptop to suspend
   when the lid closes, and `sudo system/install-silent-boot.sh` for silent
-  boot/login/shutdown on systemd-boot (supports `--dry-run`).
+  boot/login/shutdown on systemd-boot (supports `--dry-run`). The installer
+  also offers an interactive **System tweaks** menu so you can run these
+  helpers without remembering the paths.
 - If you remove Plasma: `qt6ct` is installed by the base package list and
   `QT_QPA_PLATFORMTHEME=qt6ct` is set in `env.lua`.
 - Your app picks land in `~/.config/hypr/apps.conf` - edit it by hand any
@@ -134,6 +139,46 @@ Hyprland reads its border colors from `modules/colors.lua`, so the switch is
 live without restarting anything (theme.sh also reloads waybar and mako).
 foot, rofi, hyprlock and wlogout pick the new palette up on their next launch.
 
+## Keybinds
+
+`Super` is the main modifier (Hyprland `META`).
+
+| Bind | Action |
+| --- | --- |
+| `Super + T` | Terminal |
+| `Super + B` | Browser |
+| `Super + E` | File manager |
+| `Super + A` | App launcher (rofi sidebar) |
+| Tap `Super` | Toggle launcher |
+| `Super + /` | Keybinds cheatsheet (rofi) |
+| `Super + Shift + E` | Edit Hyprland config in your editor |
+| `Ctrl + Shift + Esc` | Task manager |
+| `Super + Q` | Close window |
+| `Super + F` | Toggle floating |
+| `Super + F11` | Fullscreen |
+| `Super + J` | Toggle split (dwindle) |
+| `Super + D` | Show desktop (fade windows out/in) |
+| `Super + Arrow keys` | Focus window, or snap a floating window |
+| `Super + Alt + Arrow keys` | Resize window |
+| `Super + Shift + Alt + Arrow keys` | Swap window |
+| `Super + LMB / RMB drag` | Move / resize window |
+| `Super + 1..0` | Go to workspace 1–10 |
+| `Super + Shift + 1..0` | Move window to workspace 1–10 |
+| `Super + Ctrl + Left/Right` | Previous / next workspace |
+| `Super + Shift + Ctrl + Left/Right` | Move window to previous / next workspace |
+| `Super + Tab` | Desktop carousel (rofi) |
+| `Alt + Tab` | Cycle windows / show desktop number |
+| `Super + L` | Lock screen (hyprlock) |
+| `Super + M` | Power menu (wlogout) |
+| `Super + V` | Clipboard history |
+| `Super + .` | Emoji picker |
+| `Super + Shift + S` | Screenshot region (grim + slurp + satty) |
+| `Super + Shift + T` | Wallpaper / theme picker |
+| `XF86Audio* / XF86MonBrightness*` | Volume / brightness / media (with OSD) |
+
+> App commands (terminal/browser/editor/file manager/task manager) come from
+> `~/.config/hypr/apps.conf`, which `install.sh` writes and you can edit by hand.
+
 ## What is not included
 
 Browser profiles, session data, caches, keyrings, SSH/GPG keys, logs and
@@ -157,9 +202,80 @@ Included curated assets:
   straight to a mode.
 - **hyprlock** is the daily driver; **gtklock** is themed as an alternative.
 
+## Troubleshooting
+
+- **Matugen fails to generate colors** - make sure `matugen` is installed
+  (`sudo pacman -S matugen`) and that you passed a valid image to
+  `~/.config/hypr/theme.sh` (or use `Super+Shift+T`). If generation fails, the
+  script falls back to an ImageMagick-based border palette; check the terminal
+  output for the matugen error. Re-run `matugen image ~/wallpaper.jpg -c ~/.config/matugen/config.toml`
+  manually to see the full error.
+- **Rofi shows no modes / wrong mode** - confirm
+  `~/.config/rofi/themes/sidebar.rasi` exists and that
+  `~/.config/rofi/modes/*.sh` are executable. Re-run the installer to restore
+  permissions (`install.sh` preserves mode bits from the repo).
+- **Keybind opens the wrong app** - edit `~/.config/hypr/apps.conf` (written by
+  `install.sh`). The Hyprland config, rofi misc menu, and cheatsheet all read
+  that file.
+- **Greeter theme didn't update** - copy the generated config with
+  `sudo system/install-hyprlogin.sh` (or `sudo system/upgrade-greeter.sh` to
+  sync the active greeter). `theme.sh` only writes user config; it does not
+  write to `/etc` unless the autosync helper is installed.
+- **Package install fails on AUR packages** - install an AUR helper (`yay` or
+  `paru`) or let `install.sh` bootstrap `paru-bin` when prompted.
+- **A config file looks wrong after install** - the installer keeps backups in
+  `~/.dotfiles-backup/<timestamp>/` when you chose backup+replace.
+
 ## Credits
 
 - [matugen](https://github.com/InioX/matugen) for the Material You palette
 - [Dancing Script](https://fonts.google.com/specimen/Dancing+Script) (SIL OFL)
 - [JetBrains Mono Nerd Font](https://github.com/ryanoasis/nerd-fonts)
 - The Hyprland, waybar, rofi and mako communities
+
+## Keybinds Cheatsheet
+
+Custom Hyprland keybindings (from your rofi/keybinds):
+
+| Key | Bind | Action |
+| --- | --- | --- |
+| Super+Shift+T | Wallpaper carousel (`theme.sh --rofi`) | Open wallpaper grid & regenerate palette |
+| Super+A | Launcher two-panel menu | Opens apps/clipboard/emoji/Keybinds/Power modes |
+| Super+/V, Super+. | Mode shortcuts | Jump straight to a mode (e.g., `Super+V` → video) |
+| Ctrl+Shift+E | Hyprland config editor | Opens `hyprland.lua` in editor |
+| Ctrl+Shift+Esc | Task manager | Opens task manager |
+| Alt+Meta+<num> | Emoji/copy actions | **Fix for libxkbcommon**: bind `Alt+Meta+<num>` instead of `Alt+<num>` so Rofi doesn't create a new "keys" list when you press Meta+ |
+| ... | (see full list below) | |
+
+### Full keybinding reference
+
+Run `rofi -show keys` or edit `~/.config/rofi/config.rasi` under `configuration { kb-... }` entries. The `-modes keys` flag opens the searchable keybinding list; custom bindings starting with `kb-` are listed there.
+
+## Troubleshooting
+
+**Matugen fails to generate colors**
+- Ensure `matugen` is installed (`sudo pacman -S matugen`).
+- If no palette templates exist, place images in `~/wallpapers/` and run `theme.sh --rofi` again.
+- Check that `QT_QPA_PLATFORMTHEME=qt6ct` is set if Plasma is removed.
+
+**Rofi shows an empty "keys" list after binding Meta+**
+- libxkbcommon 1.8.0 now reports both Alt and Meta as pressed. Workaround: bind `Alt+Meta+<number>` (e.g., `Alt+Meta+F5`) instead of `Alt+F5`, or add these mappings in `~/.config/rofi/config.rasi`:
+  ```
+  configuration{
+    kb-custom-1: "Alt+Meta+1";
+    ...
+  }
+  ```
+
+**Install-silent-boot not found**
+- The helper lives at `dotfiles/system/install-silent-boot.sh`. Run it manually with sudo:
+  `sudo dotfiles/system/install-silent-boot.sh --dry-run`
+
+**Missing AUR helpers (yay/paru)**
+- If neither `yay` nor `paru` is on PATH, install one via the bootstrap prompt above or run `sh -c "$(curl -fsSL https://raw.githubusercontent.com/yay/aur/master/Install.sh)"`.
+
+**Config files already present**
+- Choose `keep` (2), `replace` (3), or ask per file (4). The default is backup+replace.
+
+**Dry run**
+- Use `--dry-run` to preview changes without modifying anything.

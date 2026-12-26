@@ -84,9 +84,13 @@ if [ -e /etc/hyprlogin/hyprlogin.conf ]; then
     cp -a /etc/hyprlogin/hyprlogin.conf "/etc/hyprlogin/hyprlogin.conf.bak-$stamp"
 fi
 install -Dm644 "$theme" /etc/hyprlogin/hyprlogin.conf
-if [ "$user" != "khang" ]; then
-    sed -i "s|sessions:default_user = khang|sessions:default_user = $user|g; s|GREETD_USER:-khang|GREETD_USER:-$user|g" /etc/hyprlogin/hyprlogin.conf
-fi
+# Replace the repo's default user (and any placeholder) with the real one.
+sed -i \
+    -e "s|sessions:default_user = khang|sessions:default_user = $user|g" \
+    -e "s|sessions:default_user = {{USER_NAME}}|sessions:default_user = $user|g" \
+    -e "s|GREETD_USER:-khang|GREETD_USER:-$user|g" \
+    -e "s|GREETD_USER:-{{USER_NAME}}|GREETD_USER:-$user|g" \
+    /etc/hyprlogin/hyprlogin.conf
 
 if [ -f "$home/.config/greetd/background.jpg" ]; then
     if [ -e /etc/greetd/background.jpg ]; then

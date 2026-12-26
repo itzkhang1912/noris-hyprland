@@ -168,18 +168,21 @@ if (( apply )); then
         fi
     fi
 
-    # The login screen reads /etc/hyprlogin/hyprlogin.conf - tell the user
-    # when it no longer matches the freshly generated palette.
+    # Tell the user if /etc/hyprlogin/hyprlogin.conf is out of sync
     if [[ -r /etc/hyprlogin/hyprlogin.conf ]] \
         && ! cmp -s "$HOME/.config/hyprlogin/hyprlogin.conf" /etc/hyprlogin/hyprlogin.conf; then
-        (
-            action=$(notify-send -t 5000 -i dialog-information -A "copy=Copy command" \
-                "Login screen" "Palette changed - click to copy the install command") || action=""
-            if [[ "$action" = copy ]]; then
-                printf 'sudo %s/dotfiles/system/install-hyprlogin.sh' "$HOME" | wl-copy
-                notify-send -t 1500 -a Clipboard "Command copied" "Paste it in a terminal"
-            fi
-        ) &
+        if [[ -x /usr/local/bin/sync-hyprlogin-theme ]] && sudo -n /usr/local/bin/sync-hyprlogin-theme 2>/dev/null; then
+            :
+        else
+            (
+                action=$(notify-send -t 6000 -i dialog-information -A "default=Copy command" \
+                    "Login screen" "Palette changed - click to copy the update command") || action=""
+                if [[ "$action" = default ]]; then
+                    printf 'sudo %s/dotfiles/system/upgrade-greeter.sh --from-home --prune-backups' "$HOME" | wl-copy
+                    notify-send -t 1500 -a Clipboard "Command copied" "Paste it in a terminal"
+                fi
+            ) &
+        fi
     fi
 
     notify-send -i "$HOME/wallpaper.jpg" "Theme updated" "$(basename "$img")"

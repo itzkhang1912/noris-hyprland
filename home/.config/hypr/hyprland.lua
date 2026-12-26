@@ -4,7 +4,7 @@
 --------------------------------------------------
 
 -- Make `require("modules.xxx")` resolve next to this file.
-local home = (os and os.getenv("HOME")) or "/home/khang"
+local home = (os and os.getenv("HOME")) or "{{USER_HOME}}"
 package.path = package.path .. ";" .. home .. "/.config/hypr/?.lua"
 
 require("modules.vars")

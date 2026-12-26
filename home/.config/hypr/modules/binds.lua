@@ -21,7 +21,7 @@ hl.bind("Super_L", hl.dsp.exec_cmd("pkill -x rofi || " .. vars.launcher), { rele
 -- the current desktop number.
 hl.bind(mm .. " + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-carousel.py"))
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(vars.home .. "/.config/hypr/desktop-cycle.sh next active"), { repeating = true })
-hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.launcher .. " keys"))
+hl.bind(mm .. " + slash", hl.dsp.exec_cmd(vars.launcher .. " keybinds"))
 
 -- Task manager (Ctrl+Shift+Esc, like Windows)
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(vars.taskManager))

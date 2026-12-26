@@ -6,6 +6,8 @@
 # Arch-focused: only deps/arch.txt ships in this repo.
 #
 set -euo pipefail
+export USER_HOME="${USER_HOME:-$HOME}"
+export USER_NAME="${USER_NAME:-${USER:-$(id -un)}}"
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
@@ -13,6 +15,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 DRY=0
 NO_PKGS=0
 NO_CONFIGS=0
+DIFF=0
 DEFAULTS=0
 KEEP_EXISTING=0
 LIST_COMPS=0
@@ -33,6 +36,7 @@ Usage: ./install.sh [options]
   --defaults           non-interactive: full setup, default apps/extras
   --distro=NAME        force a distro: arch, debian, fedora, void
   -h, --help           this help
+  --diff            show exactly what would change before installing
 
 Without flags you get an interactive menu: full setup, custom components,
 configs only or packages only. Components live in deps/components.txt.
@@ -42,6 +46,7 @@ EOF
 for arg in "$@"; do
     case "$arg" in
         --dry-run)         DRY=1 ;;
+        --diff)       DIFF=1 ;;
         --no-packages)     NO_PKGS=1 ;;
         --no-configs)      NO_CONFIGS=1 ;;
         --components=help) LIST_COMPS=1 ;;
@@ -69,6 +74,66 @@ fi
 banner() { printf '\n%s── %s ──%s\n' "$C_BOLD" "$1" "$C_RST"; }
 warn()   { printf '%s  ! %s%s\n' "$C_YEL" "$*" "$C_RST" >&2; }
 ok()     { printf '%s✓%s %s\n' "$C_GRN" "$C_RST" "$*"; }
+err()    { printf '%s✗%s %s\n' "$C_RED" "$C_RST" "$*" >&2; }
+
+check_requirements() {
+    banner "Pre-flight checks"
+    local missing=0
+
+    # git
+    if command -v git >/dev/null 2>&1; then
+        ok "git $(git --version | awk '{print $3}')"
+    else
+        err "git is not installed (needed for cloning/updating this repo)"
+        missing=1
+    fi
+
+    # sudo (only relevant when we may install packages or touch /etc)
+    if command -v sudo >/dev/null 2>&1; then
+        ok "sudo available"
+    else
+        if ((NO_PKGS)); then
+            warn "sudo not found (package install is disabled, continuing)"
+        else
+            err "sudo is not installed (needed for package installation)"
+            missing=1
+        fi
+    fi
+
+    # internet connectivity (best-effort; only matters when installing packages)
+    if ((NO_PKGS)); then
+        log "net      skipped (no packages requested)"
+    else
+        if command -v curl >/dev/null 2>&1; then
+            if curl -fsS --max-time 5 -o /dev/null https://archlinux.org >/dev/null 2>&1; then
+                ok "internet reachable"
+            else
+                warn "could not reach archlinux.org - package installs may fail"
+            fi
+        elif command -v ping >/dev/null 2>&1; then
+            if ping -c1 -W3 1.1.1.1 >/dev/null 2>&1; then
+                ok "internet reachable"
+            else
+                warn "no internet connectivity detected - package installs may fail"
+            fi
+        else
+            warn "cannot check internet (no curl/ping); continuing"
+        fi
+    fi
+
+    # running inside the repo
+    if [[ -d "$DOTFILES/home" && -f "$DOTFILES/deps/components.txt" ]]; then
+        ok "dotfiles repo found at $DOTFILES"
+    else
+        err "dotfiles repo looks incomplete: $DOTFILES"
+        missing=1
+    fi
+
+    if ((missing)); then
+        err "Pre-flight checks failed. Fix the issues above and try again."
+        exit 1
+    fi
+}
 
 strip_ansi() { printf '%s' "$1" | sed $'s/\x1b\\[[0-9;]*m//g'; }
 
@@ -267,219 +332,9 @@ owner_ok() {   # owner_ok waybar - package allowed for the selection?
 }
 
 # ---------------------------------------------------------------- packages
-
-declare -a PKGS=()
-declare -A APPS=()
-
-pkg_installed() {
-    local p="$1"
-    case "$DISTRO" in
-        arch)   pacman -Qq "$p" >/dev/null 2>&1 ;;
-        debian) command -v dpkg >/dev/null && dpkg -s "$p" >/dev/null 2>&1 ;;
-        fedora) command -v rpm  >/dev/null && rpm -q "$p"   >/dev/null 2>&1 ;;
-        void)   command -v xbps-query >/dev/null && xbps-query -R "$p" >/dev/null 2>&1 ;;
-        *)      return 1 ;;
-    esac
-}
-
-add_pkg() {
-    local p="$1" x
-    for x in "${PKGS[@]}"; do
-        [[ "$x" == "$p" ]] && return 0
-    done
-    PKGS+=("$p")
-}
-
-# Install everything that was queued in one batched run: a single sudo
-# prompt, one pacman transaction and one AUR transaction instead of a
-# prompt and a transaction per package.
-install_packages() {
-    local p helper=""
-    local -a repo=() aur=() other=()
-
-    for p in "${PKGS[@]}"; do
-        if pkg_installed "$p"; then
-            log "have     $p"
-            continue
-        fi
-        case "$DISTRO" in
-            arch)
-                if pacman -Si "$p" >/dev/null 2>&1; then
-                    repo+=("$p")
-                elif command -v yay >/dev/null 2>&1 && yay -Si "$p" >/dev/null 2>&1; then
-                    aur+=("$p")
-                elif command -v paru >/dev/null 2>&1 && paru -Si "$p" >/dev/null 2>&1; then
-                    aur+=("$p")
-                else
-                    log "skip     $p (not in repo or AUR)"
-                fi
-                ;;
-            debian|fedora|void)
-                other+=("$p")
-                ;;
-            *)
-                log "skip     $p (unsupported distro)"
-                ;;
-        esac
-    done
-
-    ((${#repo[@]} + ${#aur[@]} + ${#other[@]})) || return 0
-
-    log ""
-    if ((${#repo[@]})) || ((${#other[@]})); then
-        log "sudo     one prompt covers everything below"
-        sudo -v || { warn "sudo authentication failed - skipping package installation"; return 1; }
-    fi
-    if ((${#repo[@]})); then
-        log "install  ${#repo[@]} package(s), one pacman transaction"
-        sudo pacman -S --needed "${repo[@]}" || { warn "pacman failed"; return 1; }
-    fi
-    if ((${#aur[@]})); then
-        if command -v yay >/dev/null 2>&1; then
-            helper=yay
-        elif command -v paru >/dev/null 2>&1; then
-            helper=paru
-        fi
-        log "install  ${#aur[@]} AUR package(s) with $helper"
-        "$helper" -S --needed "${aur[@]}" || { warn "$helper failed"; return 1; }
-    fi
-    if ((${#other[@]})); then
-        case "$DISTRO" in
-            debian) log "install  ${#other[@]} package(s) with apt";  sudo apt-get install "${other[@]}" || { warn "apt-get failed"; return 1; } ;;
-            fedora) log "install  ${#other[@]} package(s) with dnf";  sudo dnf install "${other[@]}"    || { warn "dnf failed"; return 1; } ;;
-            void)   log "install  ${#other[@]} package(s) with xbps"; sudo xbps-install "${other[@]}"  || { warn "xbps-install failed"; return 1; } ;;
-        esac
-    fi
-}
-
-cat_items() {
-    local cat="$1"
-    [[ -r "$DEPS_FILE" ]] || return 0
-    awk -F'|' -v c="$cat" '!/^#/ && NF >= 5 && $1 == c { print $2"|"$3"|"$4"|"$5 }' "$DEPS_FILE"
-}
-
-resolve_cmd() {
-    local cmd="$1"
-    if [[ "$cmd" == tui:* ]]; then
-        local app="${cmd#tui:}"
-        local term="${APPS[terminal]:-}"
-        if [[ -z "$term" ]]; then
-            if command -v foot >/dev/null 2>&1; then term=foot
-            else term=xterm
-            fi
-        fi
-        printf '%s -e %s' "$term" "$app"
-    else
-        printf '%s' "$cmd"
-    fi
-}
-
-detect_cmd() {
-    local line group pkg cmd label first
-    for line in "$@"; do
-        IFS='|' read -r group pkg cmd label <<< "$line"
-        # Entries like the editors ship no command field - fall back to the
-        # package name so `command -v` can still find them.
-        [[ -n "$cmd" ]] || cmd="$pkg"
-        first="$cmd"
-        [[ "$first" == tui:* ]] && first="${first#tui:}"
-        first="${first%% *}"
-        if command -v "$first" >/dev/null 2>&1; then
-            resolve_cmd "$cmd"
-            return 0
-        fi
-    done
-    return 1
-}
-
-vars_key() {
-    case "$1" in
-        filemanager) printf 'fileManager' ;;
-        taskmanager) printf 'taskManager' ;;
-        *)           printf '%s' "$1" ;;
-    esac
-}
-
-choose_one() {
-    local key="$1" title="$2"
-    local -a lines=()
-    mapfile -t lines < <(cat_items "$key")
-    ((${#lines[@]})) || return 0
-
-    printf '\n── %s ──\n' "$title"
-    local i=1 line group pkg cmd label mark last_group=""
-    for line in "${lines[@]}"; do
-        IFS='|' read -r group pkg cmd label <<< "$line"
-        # Headings come from the group column (Chromium-based, GUI, TUI, ...).
-        if [[ -n "$group" && "$group" != "$last_group" ]]; then
-            printf '    %s\n' "$group"
-            last_group="$group"
-        fi
-        mark=""
-        pkg_installed "$pkg" && mark="  [installed]"
-        printf '  %2d) %-26s %s%s\n' "$i" "$label" "$pkg" "$mark"
-        i=$((i + 1))
-    done
-    printf '   0) Keep the current one\n'
-
-    local ans=0
-    if ((DEFAULTS)); then
-        printf '  Choose [0]: 0\n'
-    else
-        read -rp '  Choose [0]: ' ans || ans=0
-    fi
-    ans="${ans:-0}"
-
-    if [[ "$ans" =~ ^[0-9]+$ ]] && ((ans >= 1 && ans <= ${#lines[@]})); then
-        IFS='|' read -r group pkg cmd label <<< "${lines[$((ans - 1))]}"
-        [[ -n "$cmd" ]] || cmd="$pkg"
-        APPS["$(vars_key "$key")"]="$(resolve_cmd "$cmd")"
-        if ! pkg_installed "$pkg"; then add_pkg "$pkg"; fi
-    else
-        local found
-        found="$(detect_cmd "${lines[@]}")" || found=""
-        if [[ -n "$found" ]]; then APPS["$(vars_key "$key")"]="$found"; fi
-    fi
-    local vk
-    vk="$(vars_key "$key")"
-    if [[ -n "${APPS[$vk]:-}" ]]; then
-        log "choose   $vk = ${APPS[$vk]}"
-    fi
-    return 0
-}
-
-choose_extra() {
-    local cat="$1" title="$2" def="$3"
-    local -a lines=()
-    mapfile -t lines < <(cat_items "$cat")
-    ((${#lines[@]})) || return 0
-
-    local -a pkgs=()
-    local line group pkg cmd label
-    for line in "${lines[@]}"; do
-        IFS='|' read -r group pkg cmd label <<< "$line"
-        owner_ok "$pkg" || continue      # package belongs to a component you skipped
-        pkgs+=("$pkg")
-    done
-    ((${#pkgs[@]})) || return 0
-
-    printf '\n── %s ──\n' "$title"
-    printf '  %s\n' "${pkgs[*]}"
-
-    local ans="$def"
-    if ((DEFAULTS)); then
-        printf '  Install? [%s] %s\n' "$def" "$def"
-    else
-        read -rp "  Install? [$def] " ans || ans="$def"
-    fi
-    ans="${ans:-$def}"
-
-    if [[ "$ans" =~ ^[Yy] ]]; then
-        for pkg in "${pkgs[@]}"; do
-            add_pkg "$pkg"
-        done
-    fi
-}
+# (moved to lib/packages.sh)
+# shellcheck source=lib/packages.sh
+source "$DOTFILES/lib/packages.sh"
 
 # ----------------------------------------------------------- mode & scope
 
@@ -634,6 +489,8 @@ if ((NO_PKGS && NO_CONFIGS)); then
     exit 1
 fi
 
+check_requirements
+
 if ((NO_CONFIGS)); then
     # Packages still belong to components: --components narrows the base list,
     # while plain packages-only offers the whole default package set.
@@ -724,12 +581,15 @@ sed_repl_escape() {
     printf '%s' "$1" | sed -e 's/[\\&|]/\\&/g'
 }
 
-# Print a source file as it would be installed: text files get the author's
-# /home/khang path rewritten to this machine's $HOME, everything else is
-# copied byte for byte.
+# Print a source file as it would be installed: text files get placeholders
+# rewritten for this machine ({{USER_HOME}} -> $HOME, {{USER_NAME}} -> user),
+# everything else is copied byte for byte.
 render_src() {
-    if grep -Iq '^' "$1" && grep -q '/home/khang' "$1"; then
-        sed "s|/home/khang|$(sed_repl_escape "$HOME")|g" "$1"
+    if grep -Iq '^' "$1" && grep -qE '\{\{USER_HOME\}\}|\{\{USER_NAME\}\}' "$1"; then
+        sed \
+            -e "s|{{USER_HOME}}|$(sed_repl_escape "$USER_HOME")|g" \
+            -e "s|{{USER_NAME}}|$(sed_repl_escape "$USER_NAME")|g" \
+            "$1"
     else
         cat "$1"
     fi
@@ -747,6 +607,16 @@ trap cleanup_staged EXIT
 # Per-run counters, reported in the final summary.
 N_SAME=0 N_INSTALL=0 N_BACKUP=0 N_KEEP=0 N_WOULD=0 N_SCOPE=0
 
+show_diff() {
+    local src="$1" dst="$2" rel="$3"
+    # Show the rendered source vs the installed file.
+    if diff --color=auto -u --label "installed: $rel" --label "repo: $rel" "$dst" <(render_src "$src") 2>/dev/null; then
+        log "${C_DIM}diff${C_RST}     $rel (no textual diff)"
+    else
+        true  # diff exits 1 when files differ - that's expected
+    fi
+}
+
 copy_one() {
     local src="$1"
     local rel="${src#"$DOTFILES/home/"}"
@@ -760,6 +630,11 @@ copy_one() {
         return 0
     fi
 
+    # --diff mode: show what would change for existing files.
+    if ((DIFF)) && [[ -e "$dst" ]]; then
+        show_diff "$src" "$dst" "$rel"
+    fi
+
     local action=""
     if [[ -e "$dst" ]]; then
         case "$MODE" in
@@ -770,14 +645,22 @@ copy_one() {
                 ;;
             replace) action=replace ;;
             ask)
-                local a
+                local a=""
                 if ((DRY)); then
                     # A dry run must not block on a question about a change
                     # it is not going to make - report and use the default.
                     log "${C_CYN}would ask${C_RST} $rel (default: backup+replace)"
-                    a=""
+                    a="b"
                 else
-                    read -rp "  $rel exists - [k]eep / [b]ackup+replace / [r]eplace? " a || a=b
+                    while true; do
+                        read -rp "  $rel exists - [k]eep / [b]ackup+replace / [r]eplace / [d]iff? " a || a=b
+                        case "${a:-b}" in
+                            d|D)
+                                show_diff "$src" "$dst" "$rel"
+                                ;;
+                            *) break ;;
+                        esac
+                    done
                 fi
                 case "${a:-b}" in
                     k|K)
@@ -936,6 +819,12 @@ if ((DRY)); then
 else
     printf '\n%sDone.%s\n' "$C_BOLD" "$C_RST"
 fi
+
+# (moved to lib/system_tweaks.sh)
+# shellcheck source=lib/system_tweaks.sh
+source "$DOTFILES/lib/system_tweaks.sh"
+
+system_tweaks_menu
 if ((NO_CONFIGS)); then
     printf '  %-9s packages only\n' "scope"
 else

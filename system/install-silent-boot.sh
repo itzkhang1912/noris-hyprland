@@ -53,9 +53,7 @@ backup_file() {
     fi
 }
 
-# ---------------------------------------------------------------------------
-# 1. Kernel command line (UKI /etc/kernel/cmdline OR systemd-boot entries)
-# ---------------------------------------------------------------------------
+# 1. Kernel cmdline (UKI /etc/kernel/cmdline or systemd-boot entries)
 echo "== 1. Kernel command line =="
 want_args=("rd.udev.log_level=3" "rd.systemd.show_status=false" "nowatchdog")
 
@@ -167,9 +165,7 @@ PY
     fi
 fi
 
-# ---------------------------------------------------------------------------
-# 2. /etc/mkinitcpio.conf (switch udev/fsck -> systemd/sd-vconsole)
-# ---------------------------------------------------------------------------
+# 2. /etc/mkinitcpio.conf (udev/fsck -> systemd/sd-vconsole)
 echo
 echo "== 2. /etc/mkinitcpio.conf =="
 mk=/etc/mkinitcpio.conf
@@ -231,9 +227,7 @@ PY
     fi
 fi
 
-# ---------------------------------------------------------------------------
-# 3. greetd.service drop-in (silence stdout)
-# ---------------------------------------------------------------------------
+# 3. greetd.service drop-in (mute stdout)
 echo
 echo "== 3. greetd.service drop-in =="
 dropin_dir=/etc/systemd/system/greetd.service.d
@@ -256,9 +250,7 @@ else
     fi
 fi
 
-# ---------------------------------------------------------------------------
-# 4. /etc/sysctl.d/99-silent-boot.conf (quiet kernel shutdown messages)
-# ---------------------------------------------------------------------------
+# 4. /etc/sysctl.d/99-silent-boot.conf (mute kernel shutdown noise)
 echo
 echo "== 4. /etc/sysctl.d/99-silent-boot.conf =="
 sysctl_file=/etc/sysctl.d/99-silent-boot.conf
@@ -277,9 +269,7 @@ else
     fi
 fi
 
-# ---------------------------------------------------------------------------
-# Apply runtime steps
-# ---------------------------------------------------------------------------
+# Apply runtime changes
 if ((DRY)); then
     echo
     echo "Dry run complete - nothing was changed."

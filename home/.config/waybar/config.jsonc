@@ -75,14 +75,14 @@
     "max-length": 45
     },
     "custom/caffeine": {
-        "exec": "/home/khang/.config/hypr/caffeine.sh status",
+        "exec": "$HOME/.config/hypr/caffeine.sh status",
         "return-type": "json",
         "signal": 9,
         "format": "{}",
-        "on-click": "/home/khang/.config/hypr/caffeine.sh toggle"
+        "on-click": "$HOME/.config/hypr/caffeine.sh toggle"
     },
     "custom/bluetooth": {
-        "exec": "/home/khang/.config/hypr/bt-status.sh",
+        "exec": "$HOME/.config/hypr/bt-status.sh",
         "return-type": "json",
         "interval": "once",
         "signal": 8,
@@ -150,8 +150,8 @@
         "format": "{percent}% {icon}",
         "format-icons": ["", "", "", "", "", "", "", "", ""],
         "min-brightness": 1,
-        "on-scroll-up": "/home/khang/.config/hypr/osd.sh brightness-up",
-        "on-scroll-down": "/home/khang/.config/hypr/osd.sh brightness-down"
+        "on-scroll-up": "$HOME/.config/hypr/osd.sh brightness-up",
+        "on-scroll-down": "$HOME/.config/hypr/osd.sh brightness-down"
     },
     "battery": {
         "bat": "BAT0",
@@ -168,11 +168,11 @@
         "tooltip-format": "{timeTo} | {power} W | health {health}%"
     },
     "custom/power-profile": {
-        "exec": "/home/khang/.config/hypr/power-profile.sh waybar",
+        "exec": "$HOME/.config/hypr/power-profile.sh waybar",
         "return-type": "json",
         "signal": 7,
         "format": "{}",
-        "on-click": "/home/khang/.config/hypr/power-profile.sh cycle"
+        "on-click": "$HOME/.config/hypr/power-profile.sh cycle"
     },
     "pulseaudio": {
         "format": "{volume}% {icon}",
@@ -181,9 +181,9 @@
             "default": ["󰕿", "󰖀", "󰕾"]
         },
         "on-click": "pavucontrol",
-        "on-click-middle": "/home/khang/.config/hypr/osd.sh volume-mute",
-        "on-scroll-up": "/home/khang/.config/hypr/osd.sh volume-up",
-        "on-scroll-down": "/home/khang/.config/hypr/osd.sh volume-down"
+        "on-click-middle": "$HOME/.config/hypr/osd.sh volume-mute",
+        "on-scroll-up": "$HOME/.config/hypr/osd.sh volume-up",
+        "on-scroll-down": "$HOME/.config/hypr/osd.sh volume-down"
     },
     "custom/power": {
         "format": "⏻",
@@ -194,7 +194,7 @@
         "tooltip": false,
         "format": "{text}",
         "return-type": "json",
-        "exec": "/home/khang/.config/hypr/notif-status.sh",
+        "exec": "$HOME/.config/hypr/notif-status.sh",
         "interval": "once",
         "signal": 9,
         "on-click": "makoctl mode -t do-not-disturb; pkill -SIGRTMIN+9 waybar",
